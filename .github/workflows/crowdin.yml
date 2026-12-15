@@ -1,0 +1,99 @@
+name: Crowdin Sync
+
+# Keeps app-string and Play Store metadata translations in sync with the English source.
+#  - When English strings or store copy change on main, push the new sources to Crowdin.
+#  - On a weekly schedule (and on demand), pull completed translations back as a PR.
+# The translations PR is opened by github-actions[bot], so its CI runs sit at
+# "action required" until a maintainer approves them, and end as failed if left
+# unapproved (#1284). Approve, or re-run, them before merging: broken escaping or
+# format args in a translation only show up there.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'fastlane/metadata/android/en-US/title.txt'
+      - 'fastlane/metadata/android/en-US/short_description.txt'
+      - 'fastlane/metadata/android/en-US/full_description.txt'
+      - 'fastlane/metadata/android/en-US/changelogs/default.txt'
+      - 'app/src/main/res/values/strings*.xml'
+      - 'feature/*/src/main/res/values/strings*.xml'
+      - 'crowdin.yml'
+  schedule:
+    - cron: '0 6 * * 1'   # Mondays 06:00 UTC — pull fresh translations
+  workflow_dispatch:
+    inputs:
+      upload_translations:
+        description: 'Also upload the repo''s values-* translations to Crowdin (run once after merging hand translations, or the next pull deletes them)'
+        type: boolean
+        default: false
+
+# One sync at a time: back-to-back merges otherwise race on Crowdin's
+# translation build ("Another build is currently in progress" / 429).
+concurrency:
+  group: crowdin-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  crowdin:
+    runs-on: ubuntu-latest
+    # Pushes the l10n/crowdin branch and opens the translations PR.
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        # zizmor: ignore[artipacked] crowdin/github-action runs `git fetch origin` on this checkout before pushing l10n/crowdin; no artifacts are uploaded
+
+      - name: Crowdin push sources & download translations
+        uses: crowdin/github-action@c056ce8775da27bb0648edc1b2164349b2a25cc0 # v3.6.1
+        with:
+          upload_sources: true
+          upload_translations: ${{ inputs.upload_translations == true }}
+          # Repo translations were reviewed in their PRs, so approve them on upload.
+          auto_approve_imported: ${{ inputs.upload_translations == true }}
+          download_translations: true
+          # Per-file skip rules (store listing vs app strings) live in crowdin.yml.
+          localization_branch_name: l10n/crowdin
+          create_pull_request: true
+          pull_request_title: 'i18n: new translations from Crowdin'
+          pull_request_body: 'Automated pull of app-string and store-listing translations from Crowdin.'
+          pull_request_base_branch_name: main
+          commit_message: 'i18n: update translations from Crowdin'
+        env:
+          # Auto-provided by GitHub Actions — needed to open the translations PR.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CROWDIN_PROJECT_ID: ${{ secrets.CROWDIN_PROJECT_ID }}
+          CROWDIN_PERSONAL_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN }}
+
+      # Crowdin exports store-listing files nobody translated as copies of the English
+      # text (since 10 Dec 2026, despite skip_untranslated_files in crowdin.yml). English
+      # under another language must not reach the Play listing, so take them out of the PR.
+      - name: Drop store-listing files that are English copies
+        run: |
+          # Nothing to clean only when the branch does not exist (ls-remote exits 2).
+          # Any other failure fails the step, so English copies never pass unnoticed.
+          git ls-remote --exit-code --heads origin l10n/crowdin >/dev/null || { [ $? -eq 2 ] && exit 0; exit 1; }
+          # The Crowdin action leaves files owned by root, .git included: own them before git writes.
+          sudo chown -R "$(id -u)" .
+          git fetch origin l10n/crowdin
+          git checkout -q -f -B l10n/crowdin FETCH_HEAD
+          # Compared with the English this run uploaded (main), not the branch's older copy.
+          en() { git show "$GITHUB_SHA:fastlane/metadata/android/en-US/$1"; }
+          cd fastlane/metadata/android
+          for dir in */; do
+            [ "$dir" = "en-US/" ] && continue
+            for f in short_description.txt full_description.txt changelogs/default.txt; do
+              if [ -f "$dir$f" ] && en "$f" | cmp -s - "$dir$f"; then git rm -q "$dir$f"; fi
+            done
+            # The title is often the same in every language; it is a copy only with no description beside it.
+            if [ -f "${dir}title.txt" ] && [ ! -f "${dir}short_description.txt" ] && [ ! -f "${dir}full_description.txt" ] && en title.txt | cmp -s - "${dir}title.txt"; then
+              git rm -q "${dir}title.txt"
+            fi
+          done
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -qm 'i18n: drop store-listing files that are untranslated English copies'
+          git push -q origin l10n/crowdin

@@ -1,0 +1,1 @@
+spending,finance,savings,bills,subscription,statement,offline,cashflow,wallet,upi,sms,bank,salary
