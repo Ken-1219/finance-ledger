@@ -206,7 +206,7 @@ fun PennyWiseBottomNavigation(
                                 else Dimensions.Icon.medium
                                 val selectedTint = if (hidePill) MaterialTheme.colorScheme.primary
                                 else MaterialTheme.colorScheme.onPrimaryContainer
-                                if (item == BottomNavItem.Chat) {
+                                if (false) { // ponytail: Chat tab removed; bar is rebuilt in the redesign
                                     ChatTabMascot(
                                         label = stringResource(item.titleRes),
                                         selected = selected,
@@ -275,8 +275,8 @@ fun PennyWiseBottomNavigation(
                 // Ask leaves the pill for the big squircle at the end, and the tab's
                 // docked action stacks above it, smaller. With Ask hidden the action
                 // takes that slot at full size instead.
-                val chatItem = navigationItems.firstOrNull { it == BottomNavItem.Chat }
-                val pillItems = navigationItems - BottomNavItem.Chat
+                val chatItem: BottomNavItem? = null
+                val pillItems = navigationItems
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -342,7 +342,7 @@ fun PennyWiseBottomNavigation(
         // clip nor the bars' blur layer cuts it off where it overhangs them.
         ChatReactionChip(
             chip = shownReaction?.chip,
-            visible = visible && BottomNavItem.Chat in navigationItems,
+            visible = false,
             anchor = if (navBarStyle == NavBarStyle.FLOATING) floatingChatAnchor else normalChatAnchor,
             modifier = Modifier.matchParentSize()
         )

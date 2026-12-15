@@ -491,7 +491,6 @@ class BudgetGroupEditViewModel @Inject constructor(
                 )
             }
 
-            com.pennywiseai.tracker.widget.BudgetWidgetUpdateWorker.enqueueOneShot(context)
             _uiState.value = _uiState.value.copy(isSaving = false, saveComplete = true)
         }
     }
@@ -500,7 +499,6 @@ class BudgetGroupEditViewModel @Inject constructor(
         val id = _uiState.value.groupId ?: return
         viewModelScope.launch {
             budgetGroupRepository.deleteGroup(id)
-            com.pennywiseai.tracker.widget.BudgetWidgetUpdateWorker.enqueueOneShot(context)
             _uiState.value = _uiState.value.copy(saveComplete = true)
         }
     }

@@ -42,7 +42,7 @@ class BuiltinCategorySyncTest {
     fun `an older install gets the new built-ins, in the seed order`() {
         val sync = builtinSync(oldInstall())
 
-        assertEquals(listOf("Rent", "Subscriptions", "Gifts", "Charity", "Freelance"), sync.added.map { it.name })
+        assertEquals(listOf("Fuel", "Rent", "Subscriptions", "Gifts", "Charity", "Money to people", "Freelance", "Transfers received"), sync.added.map { it.name })
         sync.added.forEach {
             assertTrue(it.isSystem)
             assertEquals(it.name, it.systemName)

@@ -326,7 +326,7 @@ private fun DayCell(
         Text(
             text = date.format(AppDates.pattern("d")),
             style = MaterialTheme.typography.labelLarge,
-            fontWeight = if (isToday) FontWeight.Bold else null,
+            fontWeight = if (isToday) FontWeight.SemiBold else null,
             color = ink,
         )
         // Always takes its room, so days with and without a dot line up.

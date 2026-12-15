@@ -240,7 +240,7 @@ fun SafeToSpendSheet(
             Text(
                 text = primary.formatAmount(),
                 style = PennyWiseText.amountLarge,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 color = if (primary.amount.signum() < 0) MaterialTheme.colorScheme.error
                 else MaterialTheme.colorScheme.onSurface
             )
@@ -385,7 +385,7 @@ fun SafeToSpendSheet(
                 Text(
                     text = (listOf(primary) + state.others).formatAmounts(),
                     style = PennyWiseText.amountMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = if (primary.amount.signum() < 0) MaterialTheme.colorScheme.error
                     else MaterialTheme.colorScheme.onSurface
                 )

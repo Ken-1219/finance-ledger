@@ -62,8 +62,7 @@ class QuickAddActivity : FragmentActivity() {
                             listenFirst = voiceMode,
                             onDismiss = ::finish,
                             onSaved = ::finish,
-                            onMoreDetails = ::openFullForm,
-                            onAsk = ::openChat
+                            onMoreDetails = ::openFullForm
                         )
                     }
                 }
@@ -136,23 +135,12 @@ class QuickAddActivity : FragmentActivity() {
         finish()
     }
 
-    /** A question: Chat with it in the box, not sent. Single top keeps the app as it was under the sheet. */
-    private fun openChat(text: String) {
-        startActivity(
-            Intent(this, MainActivity::class.java)
-                .putExtra(MainActivity.EXTRA_CHAT_TEXT, text)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        )
-        finish()
-    }
-
     /** Where what was said goes: the sheet, Chat, or back to the mic. */
     internal sealed interface VoiceRoute {
         data class Fill(val entry: VoiceEntry) : VoiceRoute
-        data object Chat : VoiceRoute
         data object Unclear : VoiceRoute
 
-        /** A question or a plan, with the Chat tab hidden. */
+        /** A question or a plan: Ledger records entries, it doesn't answer questions. */
         data object ChatHidden : VoiceRoute
     }
 
@@ -162,25 +150,19 @@ class QuickAddActivity : FragmentActivity() {
         private const val CASH = "CASH"
 
         /**
-         * One entry fills the sheet. A question or a plan goes to Chat (with no model it waits
-         * there), or, with Chat hidden, says so. Two amounts go to Chat only with the model there
-         * to read them: a cash spend said as "2 coffees 10" must not end up where it can't be
-         * recorded. Anything else (no amount heard) is unclear.
+         * One entry fills the sheet. A question or a plan gets a note that only entries are
+         * recorded. Anything else (no amount heard, or two amounts) is unclear.
          */
         internal fun voiceRoute(
             text: String,
             categories: List<CategoryEntity>,
             baseCurrency: String,
-            chatOpen: Boolean,
-            modelReady: Boolean,
             today: LocalDate = LocalDate.now(),
             banks: List<String> = emptyList(),
             label: (String) -> String = { it }
         ): VoiceRoute = VoiceEntry.parse(text, categories, baseCurrency, today, label, banks)?.let { VoiceRoute.Fill(it) }
             ?: when {
-                VoiceEntry.asksOrPlans(text) -> if (chatOpen) VoiceRoute.Chat else VoiceRoute.ChatHidden
-                !chatOpen -> VoiceRoute.Unclear
-                modelReady && VoiceEntry.needsModel(text) -> VoiceRoute.Chat
+                VoiceEntry.asksOrPlans(text) -> VoiceRoute.ChatHidden
                 else -> VoiceRoute.Unclear
             }
 

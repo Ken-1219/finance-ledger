@@ -374,7 +374,7 @@ private fun DetailHero(
                 category = transaction.category,
                 size = Dimensions.Icon.detailBadge,
                 glyphSize = Dimensions.Icon.detailBadgeGlyph,
-                shape = MaterialShapes.Cookie9Sided.toShape(),
+                shape = MaterialShapes.Circle.toShape(),
                 unsorted = transaction.needsCategory(splitCount),
                 splitCount = splitCount,
                 transfer = transaction.transactionType == TransactionType.TRANSFER,

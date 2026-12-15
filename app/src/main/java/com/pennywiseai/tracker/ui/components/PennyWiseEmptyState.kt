@@ -72,7 +72,7 @@ fun PennyWiseEmptyState(
         // One-shot entrance: the badge fades in while its circle settles into the
         // cookie, once per placement, never looping. With animations off the
         // system's zero duration scale lands it on the first frame.
-        val morph = remember { Morph(MaterialShapes.Circle, MaterialShapes.Cookie9Sided) }
+        val morph = remember { Morph(MaterialShapes.Circle, MaterialShapes.Circle) }
         var entered by rememberSaveable { mutableStateOf(false) }
         val settle = remember { Animatable(if (entered) 1f else 0f) }
         val fade = remember { Animatable(if (entered) 1f else 0f) }

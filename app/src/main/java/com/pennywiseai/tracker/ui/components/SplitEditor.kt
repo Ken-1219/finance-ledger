@@ -173,7 +173,7 @@ fun SplitEditor(
                     Text(
                         text = CurrencyFormatter.formatCurrency(splitsTotal, currency),
                         style = PennyWiseText.amountMedium,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         color = if (isBalanced) {
                             MaterialTheme.colorScheme.primary
                         } else {

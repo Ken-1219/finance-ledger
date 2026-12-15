@@ -1,16 +1,15 @@
 package com.pennywiseai.tracker.di
 
 import com.pennywiseai.tracker.core.TransactionWidgets
-import com.pennywiseai.tracker.widget.WorkManagerTransactionWidgets
-import dagger.Binds
 import dagger.Module
+import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
+/** Ledger has no widgets: transaction changes have nothing to refresh. */
 @Module
 @InstallIn(SingletonComponent::class)
-abstract class TransactionWidgetsModule {
-
-    @Binds
-    abstract fun bindTransactionWidgets(impl: WorkManagerTransactionWidgets): TransactionWidgets
+object TransactionWidgetsModule {
+    @Provides
+    fun provideTransactionWidgets(): TransactionWidgets = TransactionWidgets {}
 }

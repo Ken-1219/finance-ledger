@@ -438,7 +438,7 @@ private fun BalanceHistoryItem(
                     Text(
                         text = CurrencyFormatter.formatCurrency(balance.balance, accountPrimaryCurrency),
                         style = MaterialTheme.typography.titleLarge.money(),
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         color = if (isLatest) {
                             MaterialTheme.colorScheme.primary
                         } else {

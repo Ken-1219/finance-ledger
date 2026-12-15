@@ -270,14 +270,14 @@ private fun BrandRow(p: SharePalette, periodLabel: String?) {
         // VectorDrawables or rasters — it throws at composition time, which a green build
         // will not tell you.
         Image(
-            painter = painterResource(id = R.drawable.share_card_logo),
+            painter = painterResource(id = R.drawable.ic_ledger_logo),
             contentDescription = null,
             modifier = Modifier.size(24.dp).clip(RoundedCornerShape(7.dp)),
         )
         Spacer(Modifier.width(8.dp))
         Text(
-            text = "PENNYWISE",
-            style = Heading.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, color = p.text),
+            text = "LEDGER",
+            style = Heading.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 2.sp, color = p.text),
         )
         Spacer(Modifier.weight(1f))
         periodLabel?.let { PeriodText(it, p) }
@@ -300,7 +300,7 @@ private fun HeroBlock(hero: ShareCardHero, p: SharePalette, maxSize: TextUnit) {
         Text(
             text = hero.value,
             style = Heading.copy(
-                fontWeight = FontWeight.Black,
+                fontWeight = FontWeight.SemiBold,
                 letterSpacing = (-2).sp,
                 color = p.colorFor(hero.sentiment),
                 fontFeatureSettings = "tnum",
@@ -330,7 +330,7 @@ private fun HeroBlock(hero: ShareCardHero, p: SharePalette, maxSize: TextUnit) {
 private fun DeltaPill(text: String, color: Color) {
     Text(
         text = text,
-        style = Figures.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = color),
+        style = Figures.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = color),
         maxLines = 1,
         modifier = Modifier
             .clip(RoundedCornerShape(50))
@@ -363,7 +363,7 @@ private fun RingHero(hero: ShareCardHero, chart: ShareChart, p: SharePalette, di
             ) {
                 Text(
                     text = hero.value,
-                    style = Heading.copy(fontWeight = FontWeight.Black, letterSpacing = (-1).sp, color = p.text, fontFeatureSettings = "tnum"),
+                    style = Heading.copy(fontWeight = FontWeight.SemiBold, letterSpacing = (-1).sp, color = p.text, fontFeatureSettings = "tnum"),
                     maxLines = 1,
                     autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = valueSize),
                 )
@@ -407,7 +407,7 @@ private fun StatsRow(stats: List<ShareCardStat>, p: SharePalette) {
                 Text(
                     text = stat.value,
                     style = Figures.copy(
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         color = if (stat.sentiment == Sentiment.NEUTRAL) p.text else p.colorFor(stat.sentiment),
                     ),
                     maxLines = 1,
@@ -431,7 +431,7 @@ private fun Footer(p: SharePalette) {
         Spacer(Modifier.width(12.dp))
         // The only element that brings anyone back, so it gets a size and contrast that
         // survive the same reduction as the hero instead of muted grey.
-        Text(text = SHARE_CARD_URL, style = Heading.copy(fontSize = 17.sp, fontWeight = FontWeight.Bold, color = p.text))
+        Text(text = SHARE_CARD_URL, style = Heading.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = p.text))
     }
 }
 
@@ -497,7 +497,7 @@ private fun WholeRows(modifier: Modifier, gap: Dp = 8.dp, content: @Composable (
 private fun BarsChart(chart: ShareChart, p: SharePalette, modifier: Modifier) {
     val points = chart.points.take(MAX_BAR_ROWS)
     val max = points.maxOfOrNull { it.value }?.takeIf { it > 0 } ?: 1.0
-    val valueStyle = Figures.copy(fontSize = 13.sp, lineHeight = ChartRowHeight, fontWeight = FontWeight.Bold, color = p.text, textAlign = TextAlign.End)
+    val valueStyle = Figures.copy(fontSize = 13.sp, lineHeight = ChartRowHeight, fontWeight = FontWeight.SemiBold, color = p.text, textAlign = TextAlign.End)
     val valueWidth = valueColumnWidth(points, valueStyle)
     WholeRows(modifier) {
         points.forEachIndexed { i, point ->
@@ -533,7 +533,7 @@ private fun BarsChart(chart: ShareChart, p: SharePalette, modifier: Modifier) {
 private fun DivergingChart(chart: ShareChart, p: SharePalette, modifier: Modifier) {
     val points = chart.points.take(MAX_BAR_ROWS)
     val max = points.maxOfOrNull { abs(it.value) }?.takeIf { it > 0 } ?: 1.0
-    val valueStyle = Figures.copy(fontSize = 13.sp, lineHeight = ChartRowHeight, fontWeight = FontWeight.Bold, textAlign = TextAlign.End)
+    val valueStyle = Figures.copy(fontSize = 13.sp, lineHeight = ChartRowHeight, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.End)
     val valueWidth = valueColumnWidth(points, valueStyle)
     WholeRows(modifier) {
         points.forEach { point ->
@@ -645,7 +645,7 @@ private fun LineChart(chart: ShareChart, p: SharePalette, modifier: Modifier) {
     val measurer = rememberTextMeasurer()
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val highlight = chart.highlightIndex ?: points.lastIndex
-    val valueStyle = Figures.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = p.text)
+    val valueStyle = Figures.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = p.text)
     Column(modifier) {
         Canvas(Modifier.fillMaxWidth().weight(1f)) {
             val top = 22.dp.toPx()
@@ -700,7 +700,7 @@ private fun LineChart(chart: ShareChart, p: SharePalette, modifier: Modifier) {
                     text = point.label,
                     style = Body.copy(
                         fontSize = 11.sp,
-                        fontWeight = if (i == highlight) FontWeight.Bold else FontWeight.Medium,
+                        fontWeight = if (i == highlight) FontWeight.SemiBold else FontWeight.Medium,
                         color = if (i == highlight) p.text else p.muted,
                         textAlign = TextAlign.Center,
                     ),
@@ -759,14 +759,14 @@ private fun AchievementWords(content: ShareCardContent, a: ShareAchievement, p: 
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = content.title,
-            style = Body.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp, color = p.accent, textAlign = align),
+            style = Body.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp, color = p.accent, textAlign = align),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.height(6.dp))
         Text(
             text = a.title,
-            style = Heading.copy(fontWeight = FontWeight.Black, letterSpacing = (-0.5).sp, color = p.text, textAlign = align),
+            style = Heading.copy(fontWeight = FontWeight.SemiBold, letterSpacing = (-0.5).sp, color = p.text, textAlign = align),
             maxLines = 1,
             autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 34.sp),
         )
@@ -847,7 +847,7 @@ private fun CountHero(hero: ShareCardHero, p: SharePalette) {
         Text(
             text = hero.value,
             style = Heading.copy(
-                fontSize = size, lineHeight = size, fontWeight = FontWeight.Black,
+                fontSize = size, lineHeight = size, fontWeight = FontWeight.SemiBold,
                 letterSpacing = (-2).sp, color = p.accent, fontFeatureSettings = "tnum",
             ),
             maxLines = 1,

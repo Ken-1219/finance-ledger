@@ -81,6 +81,8 @@ internal fun TransactionFiltersSheet(
     accountOptions: List<AccountOption>,
     accountFilter: String?,
     onAccountSelected: (String?) -> Unit,
+    methodFilter: com.pennywiseai.parser.core.PaymentMethod?,
+    onMethodSelected: (com.pennywiseai.parser.core.PaymentMethod?) -> Unit,
     profiles: List<ProfileEntity>,
     selectedProfileId: Long?,
     onProfileSelected: (Long?) -> Unit,
@@ -161,6 +163,22 @@ internal fun TransactionFiltersSheet(
                                 onClick = { onAccountSelected(option.key) }
                             )
                         }
+                    }
+                }
+            }
+            item(key = "method") {
+                FilterSection(stringResource(R.string.txn_list_filter_method)) {
+                    SheetChip(
+                        selected = methodFilter == null,
+                        text = stringResource(R.string.txn_list_all_methods),
+                        onClick = { onMethodSelected(null) }
+                    )
+                    com.pennywiseai.parser.core.PaymentMethod.entries.forEach { method ->
+                        SheetChip(
+                            selected = methodFilter == method,
+                            text = method.label,
+                            onClick = { onMethodSelected(method) }
+                        )
                     }
                 }
             }

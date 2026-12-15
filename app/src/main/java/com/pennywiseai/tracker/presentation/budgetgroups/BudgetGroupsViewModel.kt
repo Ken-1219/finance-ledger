@@ -175,21 +175,18 @@ class BudgetGroupsViewModel @Inject constructor(
     fun deleteGroup(budgetId: Long) {
         viewModelScope.launch {
             budgetGroupRepository.deleteGroup(budgetId)
-            com.pennywiseai.tracker.widget.BudgetWidgetUpdateWorker.enqueueOneShot(context)
         }
     }
 
     fun moveGroupUp(budgetId: Long) {
         viewModelScope.launch {
             budgetGroupRepository.moveGroupUp(budgetId)
-            com.pennywiseai.tracker.widget.BudgetWidgetUpdateWorker.enqueueOneShot(context)
         }
     }
 
     fun moveGroupDown(budgetId: Long) {
         viewModelScope.launch {
             budgetGroupRepository.moveGroupDown(budgetId)
-            com.pennywiseai.tracker.widget.BudgetWidgetUpdateWorker.enqueueOneShot(context)
         }
     }
 
@@ -203,7 +200,6 @@ class BudgetGroupsViewModel @Inject constructor(
                 fixedCostsName = res.getString(R.string.budget_group_default_fixed_costs),
                 investmentsName = res.getString(R.string.budget_group_default_investments)
             )
-            com.pennywiseai.tracker.widget.BudgetWidgetUpdateWorker.enqueueOneShot(context)
         }
     }
 

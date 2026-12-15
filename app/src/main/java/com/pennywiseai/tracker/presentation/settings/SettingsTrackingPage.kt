@@ -31,7 +31,6 @@ internal fun TrackingPage(
     onNavigate: (NavKey) -> Unit,
     settingsViewModel: SettingsViewModel = hiltViewModel(),
     permissionViewModel: PermissionViewModel = hiltViewModel(),
-    trackedAppsViewModel: TrackedAppsViewModel = hiltViewModel(),
     backgroundAccessViewModel: BackgroundAccessViewModel = hiltViewModel(),
 ) {
     val smsScanMonths by settingsViewModel.smsScanMonths.collectAsStateWithLifecycle(initialValue = 3)
@@ -39,13 +38,11 @@ internal fun TrackingPage(
     val smsScanUseCustomDate by settingsViewModel.smsScanUseCustomDate.collectAsStateWithLifecycle(initialValue = false)
     val smsScanCustomDate by settingsViewModel.smsScanCustomDate.collectAsStateWithLifecycle(initialValue = null)
     val hideBankSmsAlerts by settingsViewModel.hideBankSmsAlerts.collectAsStateWithLifecycle(initialValue = false)
-    val trackedApps by trackedAppsViewModel.tracked.collectAsStateWithLifecycle()
     val permissionUiState by permissionViewModel.uiState.collectAsStateWithLifecycle()
     val hasNotificationAccess = permissionUiState.hasNotificationAccess
     var showSmsScanSheet by remember { mutableStateOf(false) }
     var showSmsScanDatePicker by remember { mutableStateOf(false) }
     var customDatePicked by remember { mutableStateOf(false) }
-    var showTrackedAppsDialog by remember { mutableStateOf(false) }
     val notificationAccessLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) {
@@ -107,50 +104,8 @@ internal fun TrackingPage(
         )
     }
 
-    SectionHeaderV2(title = stringResource(R.string.settings_group_app_notifications))
-    SettingsGroup {
-        SettingsNavItem(
-            icon = Icons.Default.Notifications,
-            title = stringResource(R.string.settings_notification_access_title),
-            subtitle = if (hasNotificationAccess) stringResource(R.string.settings_notification_access_enabled) else stringResource(R.string.settings_notification_access_disabled),
-            onClick = { notificationAccessLauncher.launch(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) },
-            position = ListItemPosition.Top,
-            trailingText = if (hasNotificationAccess) stringResource(R.string.settings_notification_access_on) else stringResource(R.string.settings_notification_access_off)
-        )
-        SettingsSwitchRow(
-            icon = Icons.Default.NotificationsOff,
-            title = stringResource(R.string.settings_hide_sms_alerts_title),
-            subtitle = stringResource(
-                if (hasNotificationAccess) R.string.settings_hide_sms_alerts_subtitle else R.string.settings_tracked_apps_enable_access
-            ),
-            checked = hideBankSmsAlerts && hasNotificationAccess,
-            onCheckedChange = settingsViewModel::setHideBankSmsAlerts,
-            position = ListItemPosition.Middle,
-            enabled = hasNotificationAccess
-        )
-        SettingsNavItem(
-            icon = Icons.Default.Apps,
-            title = stringResource(R.string.settings_tracked_apps_title),
-            subtitle = if (trackedApps.isEmpty()) stringResource(R.string.settings_tracked_apps_subtitle_none)
-            else pluralStringResource(R.plurals.settings_tracked_apps_subtitle_count, trackedApps.size, trackedApps.size),
-            onClick = { showTrackedAppsDialog = true },
-            position = ListItemPosition.Bottom
-        )
-    }
-
     if (backgroundStepsLeft == null) {
         BackgroundAccessRow(stepsLeft = null) { onNavigate(BackgroundAccess) }
-    }
-
-    if (showTrackedAppsDialog) {
-        TrackedAppsDialog(
-            viewModel = trackedAppsViewModel,
-            hasNotificationAccess = hasNotificationAccess,
-            onEnableAccess = {
-                notificationAccessLauncher.launch(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-            },
-            onDismiss = { showTrackedAppsDialog = false }
-        )
     }
 
     if (showSmsScanSheet) {

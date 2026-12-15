@@ -21,9 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.core.Constants
-import com.pennywiseai.tracker.navigation.AiAccess
 import com.pennywiseai.tracker.navigation.MascotPlayground
-import com.pennywiseai.tracker.navigation.Webhooks
 import com.pennywiseai.tracker.presentation.paywall.UpgradeSheet
 import com.pennywiseai.tracker.ui.animations.pwCollapse
 import com.pennywiseai.tracker.ui.animations.pwExpand
@@ -35,238 +33,23 @@ import com.pennywiseai.tracker.ui.components.readableProgressColors
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 
-// ── AI Features ──
-
-@Composable
-internal fun AiPage(
-    onNavigate: (NavKey) -> Unit,
-    settingsViewModel: SettingsViewModel = hiltViewModel(),
-) {
-    val downloadState by settingsViewModel.downloadState.collectAsStateWithLifecycle()
-    val downloadProgress by settingsViewModel.downloadProgress.collectAsStateWithLifecycle()
-    val downloadedMB by settingsViewModel.downloadedMB.collectAsStateWithLifecycle()
-    val totalMB by settingsViewModel.totalMB.collectAsStateWithLifecycle()
-    val isProEntitled by settingsViewModel.isProEntitled.collectAsStateWithLifecycle()
-    var showUpgradeSheet by remember { mutableStateOf(false) }
-
-    LaunchedEffect(settingsViewModel) { settingsViewModel.watchModelStatus() }
-
-    SettingsGroup {
-        AiChatSettingsItem(
-            downloadState = downloadState,
-            downloadProgress = downloadProgress,
-            downloadedMB = downloadedMB,
-            totalMB = totalMB,
-            onDownload = { settingsViewModel.startModelDownload() },
-            onCancel = { settingsViewModel.cancelDownload() },
-            onDelete = { settingsViewModel.deleteModel() }
-        )
-    }
-    SettingsGroup {
-        SettingsNavItem(
-            icon = Icons.Default.AutoAwesome,
-            title = stringResource(R.string.ai_access_settings_title),
-            subtitle = stringResource(if (isProEntitled) R.string.ai_access_settings_subtitle else R.string.ai_access_settings_subtitle_pro),
-            onClick = { if (isProEntitled) onNavigate(AiAccess) else showUpgradeSheet = true },
-            position = ListItemPosition.Single
-        )
-    }
-
-    if (showUpgradeSheet) {
-        UpgradeSheet(onDismiss = { showUpgradeSheet = false })
-    }
-}
-
-@Composable
-private fun AiChatSettingsItem(
-    downloadState: DownloadState,
-    downloadProgress: Int,
-    downloadedMB: Long,
-    totalMB: Long,
-    onDownload: () -> Unit,
-    onCancel: () -> Unit,
-    onDelete: () -> Unit
-) {
-    GroupedColumn(
-        position = ListItemPosition.Single,
-        verticalArrangement = Arrangement.spacedBy(Spacing.md)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.md),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconTile(
-                icon = Icons.Default.AutoAwesome,
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            RowLabels(
-                title = stringResource(R.string.settings_ai_chat_title),
-                subtitle = when (downloadState) {
-                    DownloadState.NOT_DOWNLOADED -> stringResource(R.string.settings_ai_status_not_downloaded, Constants.ModelDownload.MODEL_SIZE_MB)
-                    DownloadState.DOWNLOADING -> stringResource(R.string.settings_ai_status_downloading)
-                    DownloadState.COMPLETED -> stringResource(R.string.settings_ai_status_completed)
-                    DownloadState.FAILED -> stringResource(R.string.settings_ai_status_failed)
-                    DownloadState.ERROR_INSUFFICIENT_SPACE -> stringResource(R.string.settings_ai_status_insufficient_space)
-                }
-            )
-
-            when (downloadState) {
-                DownloadState.NOT_DOWNLOADED -> {
-                    Button(
-                        onClick = onDownload,
-                        enabled = com.pennywiseai.tracker.ui.components.canRunAiModel(),
-                        shapes = ButtonDefaults.shapes()
-                    ) {
-                        Icon(Icons.Default.Download, contentDescription = null)
-                        Spacer(modifier = Modifier.width(Spacing.xs))
-                        Text(stringResource(R.string.settings_ai_download))
-                    }
-                }
-                DownloadState.DOWNLOADING -> {
-                    Text(
-                        text = "$downloadProgress%",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-                DownloadState.COMPLETED -> {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            Icons.Default.CheckCircle,
-                            contentDescription = stringResource(R.string.settings_ai_downloaded),
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(Dimensions.Icon.medium)
-                        )
-                        TextButton(onClick = onDelete, shapes = ButtonDefaults.shapes()) {
-                            Text(stringResource(R.string.settings_ai_delete))
-                        }
-                    }
-                }
-                DownloadState.FAILED -> {
-                    Button(
-                        onClick = onDownload,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.error,
-                            contentColor = MaterialTheme.colorScheme.onError
-                        ),
-                        shapes = ButtonDefaults.shapes()
-                    ) {
-                        Icon(Icons.Default.Refresh, contentDescription = null)
-                        Spacer(modifier = Modifier.width(Spacing.xs))
-                        Text(stringResource(R.string.settings_ai_retry))
-                    }
-                }
-                DownloadState.ERROR_INSUFFICIENT_SPACE -> {
-                    Icon(
-                        Icons.Default.Error,
-                        contentDescription = stringResource(R.string.settings_ai_error),
-                        tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(Dimensions.Icon.medium)
-                    )
-                }
-            }
-        }
-
-        if (downloadState == DownloadState.NOT_DOWNLOADED || downloadState == DownloadState.COMPLETED) {
-            com.pennywiseai.tracker.ui.components.ModelUnsupportedNote()
-        }
-
-        // Progress details during download
-        AnimatedVisibility(
-            visible = downloadState == DownloadState.DOWNLOADING,
-            enter = pwExpand(),
-            exit = pwCollapse()
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(Spacing.sm)
-            ) {
-                val progressColors = readableProgressColors()
-                LinearWavyProgressIndicator(
-                    progress = { downloadProgress / 100f },
-                    modifier = Modifier.fillMaxWidth(),
-                    color = progressColors.indicator,
-                    trackColor = progressColors.track
-                )
-                Text(
-                    text = stringResource(R.string.settings_ai_download_progress, downloadedMB, totalMB),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Button(
-                    onClick = onCancel,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    ),
-                    shapes = ButtonDefaults.shapes()
-                ) {
-                    Icon(Icons.Default.Cancel, contentDescription = null)
-                    Spacer(modifier = Modifier.width(Spacing.xs))
-                    Text(stringResource(R.string.settings_ai_cancel_download))
-                }
-            }
-        }
-
-        // Info about AI features
-        if (downloadState == DownloadState.NOT_DOWNLOADED ||
-            downloadState == DownloadState.ERROR_INSUFFICIENT_SPACE
-        ) {
-            Text(
-                text = stringResource(R.string.settings_ai_info),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
 // ── Developer ──
 
 @Composable
 internal fun DeveloperPage(
-    onNavigate: (NavKey) -> Unit,
+    @Suppress("UNUSED_PARAMETER") onNavigate: (NavKey) -> Unit,
     settingsViewModel: SettingsViewModel = hiltViewModel(),
 ) {
-    val isProEntitled by settingsViewModel.isProEntitled.collectAsStateWithLifecycle()
     val isDeveloperModeEnabled by settingsViewModel.isDeveloperModeEnabled.collectAsStateWithLifecycle(initialValue = false)
-    var showUpgradeSheet by remember { mutableStateOf(false) }
 
     SettingsGroup {
-        SettingsNavItem(
-            icon = Icons.Default.CloudUpload,
-            title = stringResource(R.string.settings_webhooks_title),
-            subtitle = stringResource(if (isProEntitled) R.string.settings_webhooks_subtitle else R.string.settings_webhooks_subtitle_pro),
-            onClick = { if (isProEntitled) onNavigate(Webhooks) else showUpgradeSheet = true },
-            position = ListItemPosition.Top
-        )
         SettingsSwitchRow(
             icon = Icons.Default.Code,
             title = stringResource(R.string.settings_developer_mode_title),
             subtitle = stringResource(R.string.settings_developer_mode_subtitle),
             checked = isDeveloperModeEnabled,
             onCheckedChange = { settingsViewModel.toggleDeveloperMode(it) },
-            position = if (isDeveloperModeEnabled) ListItemPosition.Middle else ListItemPosition.Bottom
+            position = ListItemPosition.Single
         )
-        if (isDeveloperModeEnabled) {
-            SettingsNavItem(
-                icon = Icons.Default.EmojiEmotions,
-                title = stringResource(R.string.mascot_playground_title),
-                subtitle = stringResource(R.string.mascot_playground_subtitle),
-                onClick = { onNavigate(MascotPlayground) },
-                position = ListItemPosition.Bottom
-            )
-        }
-    }
-
-    if (showUpgradeSheet) {
-        UpgradeSheet(onDismiss = { showUpgradeSheet = false })
     }
 }

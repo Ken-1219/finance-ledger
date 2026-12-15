@@ -121,7 +121,7 @@ import java.time.ZoneOffset
  * and More details hand the draft to the full form instead.
  *
  * [listenFirst] (a mic opened it) starts listening: one spend or income said fills the
- * sheet; a question goes to [onAsk].
+ * sheet; a question gets a short note that only entries are recorded.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -130,7 +130,6 @@ fun QuickAddSheet(
     onDismiss: () -> Unit,
     onSaved: () -> Unit,
     onMoreDetails: (QuickAddDraft) -> Unit,
-    onAsk: (String) -> Unit,
     onSubscription: ((QuickAddDraft) -> Unit)? = null,
     viewModel: QuickAddViewModel = hiltViewModel()
 ) {
@@ -169,7 +168,6 @@ fun QuickAddSheet(
                         listening = false
                     }
                 },
-                onAsk = onAsk,
                 onType = { listening = false }
             )
         } else {
@@ -193,7 +191,6 @@ fun QuickAddSheet(
 private fun VoicePane(
     setup: QuickAddViewModel.Setup,
     onEntry: (VoiceEntry) -> Unit,
-    onAsk: (String) -> Unit,
     onType: () -> Unit
 ) {
     val context = LocalContext.current
@@ -210,12 +207,11 @@ private fun VoicePane(
     fun route(text: String) {
         midRecording = false
         when (
-            val route = QuickAddActivity.voiceRoute(text, categories, setup.baseCurrency, setup.chatOpen, setup.modelReady, banks = setup.balances.map { it.bankName }) {
+            val route = QuickAddActivity.voiceRoute(text, categories, setup.baseCurrency, banks = setup.balances.map { it.bankName }) {
                 CategoryMapping.label(context, it)
             }
         ) {
             is QuickAddActivity.VoiceRoute.Fill -> onEntry(route.entry)
-            QuickAddActivity.VoiceRoute.Chat -> onAsk(text)
             QuickAddActivity.VoiceRoute.Unclear -> unclear = true
             QuickAddActivity.VoiceRoute.ChatHidden -> chatHidden = true
         }

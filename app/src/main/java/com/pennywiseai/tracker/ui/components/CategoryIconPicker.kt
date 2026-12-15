@@ -160,7 +160,7 @@ private fun CategoryIconPickerContent(
             Text(
                 text = stringResource(R.string.category_icon_picker_title),
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
                     .align(Alignment.Center)
                     .semantics { heading() }
@@ -316,7 +316,7 @@ private fun IconTile(
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             color = if (selected) colors.onSurface else colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
             maxLines = 2,

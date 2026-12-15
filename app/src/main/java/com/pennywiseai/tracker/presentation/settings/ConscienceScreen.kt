@@ -311,7 +311,7 @@ private fun EmojiBadge(emoji: String) {
     Box(
         modifier = Modifier
             .size(Dimensions.Icon.avatarLarge)
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialShapes.Cookie9Sided.toShape())
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialShapes.Circle.toShape())
             .clearAndSetSemantics { },
         contentAlignment = Alignment.Center
     ) {

@@ -151,7 +151,7 @@ internal fun EditProfileSheet(
                     imageUri = imageUri,
                     backgroundColor = color,
                     size = Dimensions.Icon.extraLarge,
-                    shape = MaterialShapes.Cookie9Sided.toShape(),
+                    shape = MaterialShapes.Circle.toShape(),
                     initialsStyle = MaterialTheme.typography.headlineLargeEmphasized,
                 )
             }

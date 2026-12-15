@@ -95,7 +95,7 @@ fun BrandIcon(
             .then(
                 if (showBackground) {
                     Modifier
-                        .clip(MaterialShapes.Cookie9Sided.toShape())
+                        .clip(MaterialShapes.Circle.toShape())
                         .background(backgroundColor)
                         .padding(8.dp)
                 } else {

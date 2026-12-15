@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-package=com.pennywiseai.tracker.debug
+package=io.github.ken1219.ledger.debug
 result="$(adb shell am broadcast -f 32 -n "$package/com.pennywiseai.tracker.debug.DemoSeedReceiver")"
 printf '%s\n' "$result"
 [[ "$result" == *"Broadcast completed: result=-1"* ]]

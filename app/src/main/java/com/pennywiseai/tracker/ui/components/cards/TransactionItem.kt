@@ -61,6 +61,8 @@ import com.pennywiseai.tracker.ui.icons.isValidCategoryOverride
 import com.pennywiseai.tracker.ui.sharedElementIcon
 import com.pennywiseai.tracker.ui.theme.*
 import com.pennywiseai.tracker.ui.theme.spending
+import com.pennywiseai.tracker.data.ledger.accountLabel
+import com.pennywiseai.tracker.data.ledger.paymentMethod
 import com.pennywiseai.tracker.utils.AmountPrivacy
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
@@ -141,8 +143,11 @@ fun TransactionItem(
         buildList {
             // First, so a long description can't truncate it out of the one-line subtitle.
             if (splitShare != null) add(resources.getString(R.string.txn_item_tag_split_of, transaction.formatAmount()))
-            // "Groceries · 6:42 PM": what it was, then when.
+            // "Groceries · UPI · HDFC ••1234 · 6:42 PM": what it was, how and from where, then when.
             add(categoryText)
+            val method = transaction.paymentMethod()
+            if (method != com.pennywiseai.parser.core.PaymentMethod.UNKNOWN) add(method.label)
+            transaction.accountLabel()?.let { add(it) }
             if (description != null) add(CurrencyFormatter.maskAmountsIn(description))
             add(dateTimeText)
 

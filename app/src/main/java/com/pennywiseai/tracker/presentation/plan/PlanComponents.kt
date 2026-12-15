@@ -30,10 +30,10 @@ internal fun Color.tintOver(surface: Color = MaterialTheme.colorScheme.surfaceCo
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun planBadgeShape(index: Int): Shape = when (index % 4) {
-    0 -> MaterialShapes.Cookie9Sided.toShape()
-    1 -> MaterialShapes.Clover4Leaf.toShape()
-    2 -> MaterialShapes.Sunny.toShape()
-    else -> MaterialShapes.SoftBurst.toShape()
+    0 -> MaterialShapes.Circle.toShape()
+    1 -> MaterialShapes.Circle.toShape()
+    2 -> MaterialShapes.Circle.toShape()
+    else -> MaterialShapes.Circle.toShape()
 }
 
 /** A tint of [color] clipped to one of [planBadgeShape]'s shapes, with [glyph] centred on it. */

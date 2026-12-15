@@ -94,7 +94,6 @@ class BackupMomentsTest {
         listening = CoroutineScope(Dispatchers.Unconfined).launch { moments.moments.collect { moment -> heardFlow.update { it + moment } } }
         viewModel = SettingsViewModel(
             context = context,
-            modelRepository = mockk(relaxed = true),
             userPreferencesRepository = preferences,
             transactionRepository = mockk(relaxed = true),
             deleteAllTransactionsUseCase = mockk(relaxed = true),
@@ -107,7 +106,6 @@ class BackupMomentsTest {
             folderBackupPassphrase = passphrase,
             scheduledFolderBackupScheduler = mockk(relaxed = true),
             contactsResolver = mockk(relaxed = true),
-            modelDownloader = mockk(relaxed = true),
             moneyAlertChecker = mockk(relaxed = true),
             budgetGroupRepository = mockk(relaxed = true),
             currencyConversionService = mockk(relaxed = true),

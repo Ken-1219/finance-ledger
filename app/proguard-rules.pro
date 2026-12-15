@@ -44,3 +44,6 @@
 -dontwarn org.bouncycastle.**
 -dontwarn org.apache.harmony.**
 -dontwarn javax.xml.stream.**
+# SQLCipher: JNI looks its classes up by name.
+-keep class net.zetetic.** { *; }
+-keep interface net.zetetic.** { *; }

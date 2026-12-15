@@ -7,7 +7,6 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.androidx.baselineprofile)
     alias(libs.plugins.dependency.analysis)
 }
 
@@ -29,13 +28,17 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.pennywiseai.tracker"
+        applicationId = "io.github.ken1219.ledger"
         minSdk = 26
         targetSdk = 36
-        versionCode = 112
-        versionName = "2.28.0"
+        versionCode = 1
+        versionName = "0.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Single build (former F-Droid flavor): no Play libraries, everything unlocked.
+        buildConfigField("boolean", "IS_FDROID_BUILD", "true")
+        // ponytail: arm64 only (current phones); add x86_64 back to run on an emulator.
+        ndk { abiFilters += "arm64-v8a" }
 
         // RSA public key from local.properties (empty for CI/CD builds)
         val rsaPublicKey = localProperties.getProperty("RSA_PUBLIC_KEY", "")
@@ -47,59 +50,16 @@ android {
     }
 
     signingConfigs {
-        // Only create signing config for non-F-Droid builds
-        if (!gradle.startParameter.taskNames.any { it.contains("fdroid", ignoreCase = true) }) {
-            if (localPropertiesFile.exists()) {
-                create("release") {
-                    val keystorePath = localProperties.getProperty("RELEASE_STORE_FILE", "")
-                    if (keystorePath.isNotEmpty()) {
-                        storeFile = file(keystorePath)
-                        storePassword = localProperties.getProperty("RELEASE_STORE_PASSWORD", "")
-                        keyAlias = localProperties.getProperty("RELEASE_KEY_ALIAS", "")
-                        keyPassword = localProperties.getProperty("RELEASE_KEY_PASSWORD", "")
-                    }
+        if (localPropertiesFile.exists()) {
+            create("release") {
+                val keystorePath = localProperties.getProperty("RELEASE_STORE_FILE", "")
+                if (keystorePath.isNotEmpty()) {
+                    storeFile = file(keystorePath)
+                    storePassword = localProperties.getProperty("RELEASE_STORE_PASSWORD", "")
+                    keyAlias = localProperties.getProperty("RELEASE_KEY_ALIAS", "")
+                    keyPassword = localProperties.getProperty("RELEASE_KEY_PASSWORD", "")
                 }
             }
-        }
-    }
-
-    flavorDimensions += "version"
-    productFlavors {
-        create("fdroid") {
-            dimension = "version"
-            // F-Droid builds will use their own signing
-            // Only include ARM architectures for F-Droid (no x86 emulator support)
-            ndk {
-                abiFilters += setOf("arm64-v8a", "armeabi-v7a")
-            }
-            // Type-safe flavor check for code that adapts to F-Droid (everything
-            // unlocked, tip-jar instead of Pro). Beats matching BuildConfig.FLAVOR
-            // against the "fdroid" string literal, which a typo would silently break.
-            buildConfigField("boolean", "IS_FDROID_BUILD", "true")
-        }
-        create("standard") {
-            dimension = "version"
-            isDefault = true
-            // Standard flavor includes all architectures (including x86 for emulators)
-            buildConfigField("boolean", "IS_FDROID_BUILD", "false")
-        }
-    }
-
-    splits {
-        abi {
-            // Disable splits for F-Droid builds and bundle builds
-            //noinspection WrongGradleMethod
-            val runTasks = gradle.startParameter.taskNames.map { it.lowercase() }
-            //noinspection WrongGradleMethod
-            val isBundleBuild = runTasks.any { it.contains("bundle") }   // e.g., :app:bundleRelease
-            //noinspection WrongGradleMethod
-            val isFdroidBuild = runTasks.any { it.contains("fdroid") }
-
-            isEnable = !(isBundleBuild || isFdroidBuild)
-
-            reset()
-            include("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
-            isUniversalApk = true
         }
     }
 
@@ -119,8 +79,7 @@ android {
                 "proguard-rules.pro"
             )
 
-            // Use release signing only if a keystore is configured (signingConfigs
-            // above skips creating it for F-Droid builds)
+            // Use release signing only if a keystore is configured in local.properties
             signingConfigs.findByName("release")?.takeIf { it.storeFile != null }?.let { signingConfig = it }
 
             // Include debug symbols for native crashes
@@ -130,7 +89,7 @@ android {
         }
     }
     // Lists every values-<lang>/ folder as a supported locale, so Android 13+
-    // shows PennyWise under System settings → App languages.
+    // shows Ledger under System settings → App languages.
     androidResources {
         generateLocaleConfig = true
     }
@@ -160,7 +119,7 @@ android {
     }
     lint {
         // New errors fail the build; existing debt lives in the baseline.
-        // Refresh it with ./gradlew :app:updateLintBaselineStandardDebug.
+        // Refresh it with ./gradlew :app:updateLintBaselineDebug.
         abortOnError = true
         baseline = file("lint-baseline.xml")
         checkReleaseBuilds = false
@@ -184,7 +143,7 @@ kotlin {
 composeCompiler {
     stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("compose_compiler_config.conf"))
     // Opt-in stability/skippability reports (docs/performance.md):
-    // ./gradlew :app:compileStandardReleaseKotlin -PcomposeReports=true
+    // ./gradlew :app:compileReleaseKotlin -PcomposeReports=true
     if (providers.gradleProperty("composeReports").isPresent) {
         reportsDestination = layout.buildDirectory.dir("compose-reports")
         metricsDestination = layout.buildDirectory.dir("compose-metrics")
@@ -192,30 +151,10 @@ composeCompiler {
 }
 
 // Coverage, advisory: only with -Pcoverage, so the normal build stays uninstrumented.
-// ./gradlew -Pcoverage :app:koverXmlReportStandardDebug. See docs/architecture.md.
+// ./gradlew -Pcoverage :app:koverXmlReportDebug. See docs/architecture.md.
 // A bare -Pcoverage or -Pcoverage=true turns it on; -Pcoverage=false leaves it off.
 if (providers.gradleProperty("coverage").map { it.isEmpty() || it.toBoolean() }.getOrElse(false)) {
     apply(plugin = "org.jetbrains.kotlinx.kover")
-}
-
-// A single profile for both flavors. Generation runs only when asked for
-// (docs/performance.md), never as part of assemble.
-baselineProfile {
-    mergeIntoMain = true
-}
-
-// The plugin's two profileable variants (benchmarkRelease measures, nonMinifiedRelease
-// generates) install beside any real build, and they alone carry the benchmark seed.
-// release has no isProfileable and no src/benchmarkSeed.
-val benchmarkBuildTypes = listOf("benchmarkRelease", "nonMinifiedRelease")
-android.sourceSets {
-    benchmarkBuildTypes.forEach { maybeCreate(it).kotlin.directories.add("src/benchmarkSeed/java") }
-}
-androidComponents.onVariants { variant ->
-    if (variant.buildType in benchmarkBuildTypes) {
-        variant.applicationId.set("com.pennywiseai.tracker.benchmark")
-        variant.sources.manifests.addStaticManifestFile("src/benchmarkSeed/AndroidManifest.xml")
-    }
 }
 
 // Configure Room schema export
@@ -261,7 +200,6 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":feature:exchangerates"))
     implementation(project(":feature:learnedcategories"))
-    baselineProfile(project(":baselineprofile"))
 
     implementation(libs.androidx.profileinstaller)
     implementation(libs.androidx.core.ktx)
@@ -290,13 +228,6 @@ dependencies {
     // Kotlin Serialization
     implementation(libs.kotlinx.serialization.json)
 
-    // Ktor for HTTP requests
-    implementation(libs.ktor.client.core)
-    implementation(libs.ktor.client.content.negotiation)
-    implementation(libs.ktor.serialization.kotlinx.json)
-    // AI access: WebSocket line to the relay (ADR 0002). The WebSockets plugin ships
-    // in ktor-client-core; ktor-client-websockets is an empty artifact.
-    implementation(libs.ktor.client.okhttp) // platform TLS; CIO rejects Cloudflare certs
 
     // DataStore
     implementation(libs.androidx.datastore.preferences)
@@ -312,7 +243,7 @@ dependencies {
 
     // Room
     implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.sqlite.framework) // AndroidSQLiteDriver (system SQLite)
+    implementation(libs.sqlcipher.android) // SQLCipherDriver: encrypted database
     ksp(libs.androidx.room.compiler)
 
     // WorkManager
@@ -322,26 +253,14 @@ dependencies {
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)
 
-    // Glance Widget
-    implementation(libs.androidx.glance.appwidget)
-    implementation(libs.androidx.glance.material3)
 
     // LiteRT-LM >= 0.14 calls SendChannel.close$default as an interface static; only
     // coroutines >= 1.11.0 provides it (see the litertlm note in libs.versions.toml, #599).
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
-    // LiteRT-LM for on-device LLM inference
-    implementation(libs.litertlm.android)
-
-    // Google Play In-App Updates (only for standard flavor)
-    "standardImplementation"(libs.app.update)
-
-    // Google Play In-App Reviews (only for standard flavor)
-    "standardImplementation"(libs.review)
 
     testImplementation(libs.mockk)
     testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.ktor.client.mock)
     testImplementation(libs.junit)
     testImplementation(libs.androidx.room.testing)
     // A real SQLite for DAO queries on the JVM (MerchantSuggestionsTest); test-only, so the APK stays free of it.
@@ -377,10 +296,6 @@ dependencies {
     // PDFBox Android for PDF statement parsing
     implementation(libs.pdfbox.android)
 
-    // Google Play Billing — STANDARD FLAVOR ONLY. F-Droid forbids the
-    // proprietary library; its build keeps Pro features unlocked via the
-    // FdroidBillingGateway stub and does not need the dep.
-    "standardImplementation"(libs.billing.ktx)
 
     testImplementation(kotlin("test"))
 }

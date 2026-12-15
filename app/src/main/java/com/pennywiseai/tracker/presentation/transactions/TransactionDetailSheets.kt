@@ -143,7 +143,7 @@ internal fun MarkAsLoanBottomSheet(
                                     Text(
                                         name.take(1).uppercase(),
                                         style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
+                                        fontWeight = FontWeight.SemiBold,
                                         // The 15% avatar wash over a selected row's 12% one ≈ a 25% wash.
                                         color = MaterialTheme.colorScheme.inkOnWash(loanColor, 0.25f)
                                     )

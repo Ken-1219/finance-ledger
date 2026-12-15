@@ -157,12 +157,9 @@ class SettingsSearchTest {
             val found = searchIndex(query)
             assertTrue("\"$query\" found $found", found.isEmpty())
         }
-        val arabic = searchIndex("الاسم", "ar-rSA")
-        assertTrue("\"الاسم\" found $arabic", arabic.isEmpty())
         assertEquals("Automatic Folder Backup", searchIndex("bakup").first())
         assertTrue("Import Data" in searchIndex("restroe"))
         assertEquals("Currency", searchIndex("curency").first())
-        assertEquals("الإشعارات", searchIndex("الاشعرات", "ar-rSA").first())
     }
 
     @Test

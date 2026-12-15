@@ -236,10 +236,6 @@ fun TransactionDetailScreen(
     // "More from" names the merchant as the header does (alias first); the list searches the raw name.
     val merchantDisplay = LocalMerchantDisplay.current
     val merchantAlias by viewModel.currentMerchantAlias.collectAsStateWithLifecycle()
-    val reportMistake: () -> Unit = {
-        val reportUrl = viewModel.getReportUrl()
-        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(reportUrl))) }
-    }
 
     Scaffold(
         // Only the editor has a collapsing bar that consumes scroll.
@@ -359,14 +355,6 @@ fun TransactionDetailScreen(
                             onClick = {
                                 dismiss()
                                 transaction?.let { onDuplicateTransaction(it.id) }
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.txn_detail_report_mistake)) },
-                            leadingIcon = { Icon(Icons.Outlined.Flag, contentDescription = null) },
-                            onClick = {
-                                dismiss()
-                                reportMistake()
                             }
                         )
                         DropdownMenuItem(

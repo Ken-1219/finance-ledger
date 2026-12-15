@@ -60,7 +60,6 @@ import com.pennywiseai.tracker.domain.challenges.ChallengeProgress
 import com.pennywiseai.tracker.domain.challenges.ChallengeRun
 import com.pennywiseai.tracker.domain.challenges.DayStatus
 import com.pennywiseai.tracker.ui.components.EmojiGlyph
-import com.pennywiseai.tracker.ui.components.PinWidgetMenu
 import com.pennywiseai.tracker.ui.components.TrackingProblemCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedList
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
@@ -78,7 +77,6 @@ import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.TrackingProblem
-import com.pennywiseai.tracker.widget.WidgetPinning
 import java.time.LocalDate
 import java.time.format.TextStyle
 
@@ -104,7 +102,7 @@ fun PlanChallengesScreen(
     }
 
     Box(Modifier.fillMaxSize()) {
-        PlanListScreen(host, actions = { PinWidgetMenu(WidgetPinning::isSupported, WidgetPinning::pinChallengeWidget) }) {
+        PlanListScreen(host) {
             val shown = state ?: return@PlanListScreen
             val problem = shown.trackingProblem
             // Nothing can be checked while messages aren't read, so a run waits and none starts.
@@ -238,7 +236,7 @@ private fun ActiveChallengeCard(
                 Box(
                     Modifier
                         .size(Dimensions.Icon.hero)
-                        .clip(MaterialShapes.Cookie9Sided.toShape())
+                        .clip(MaterialShapes.Circle.toShape())
                         .background(scheme.surfaceContainerLowest),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -255,7 +253,7 @@ private fun ActiveChallengeCard(
                         stringResource(R.string.challenge_active_overline, progress.dayNumber, run.length),
                         style = MaterialTheme.typography.labelLarge,
                     )
-                    Text(run.title(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(run.title(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                 }
             }
             Text(run.description(), style = MaterialTheme.typography.bodyMedium)
@@ -307,7 +305,7 @@ private fun ActiveChallengeCard(
 private fun DayDots(days: List<ChallengeDay>, picked: LocalDate?, onPick: (ChallengeDay) -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val ink = scheme.onTertiaryContainer
-    val cookie = MaterialShapes.Cookie9Sided.toShape()
+    val cookie = MaterialShapes.Circle.toShape()
     val showMisses = stringResource(R.string.challenge_day_show_misses)
     // No gap between columns: each tap target takes its full seventh of the row (48dp
     // from a ~380dp-wide phone), and the dots keep their gap as padding inside it.
@@ -354,7 +352,7 @@ private fun DayDots(days: List<ChallengeDay>, picked: LocalDate?, onPick: (Chall
                 Text(
                     day.date.dayOfWeek.getDisplayName(TextStyle.NARROW, AppDates.locale()),
                     style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                 )
             }
         }
@@ -425,7 +423,7 @@ private fun ResultCard(
                 tint = if (outcome.won) scheme.onTertiaryContainer else scheme.onSurfaceVariant,
             )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
-                Text(headline, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(headline, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                 Text(
                     stringResource(if (outcome.won) R.string.challenge_won_body else R.string.challenge_lost_body, run.title()),
                     style = MaterialTheme.typography.bodyMedium,

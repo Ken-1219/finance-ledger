@@ -35,7 +35,6 @@ import com.pennywiseai.tracker.ui.components.AmountByCurrency
 import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
 import com.pennywiseai.tracker.ui.components.PennyWiseEmptyState
 import com.pennywiseai.tracker.ui.components.SupportDevelopmentDialog
-import com.pennywiseai.tracker.ui.components.SupportNudgeCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
@@ -58,7 +57,8 @@ import java.math.BigDecimal
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ManageAccountsScreen(
-    onNavigateBack: () -> Unit,
+    /** Null as a tab's own screen: no back arrow. */
+    onNavigateBack: (() -> Unit)?,
     onNavigateToAddAccount: () -> Unit,
     onNavigateToBalanceHistory: (bankName: String, accountLast4: String) -> Unit,
     onNavigateToNetWorth: () -> Unit = {},
@@ -159,10 +159,10 @@ fun ManageAccountsScreen(
                 scrollBehaviorSmall = scrollBehaviorSmall,
                 scrollBehaviorLarge = scrollBehaviorLarge,
                 title = stringResource(R.string.manage_accounts_title),
-                hasBackButton = true,
-                navigationContent = {
+                hasBackButton = onNavigateBack != null,
+                navigationContent = onNavigateBack?.let { back -> {
                     IconButton(
-                        onClick = onNavigateBack,
+                        onClick = back,
                         colors = IconButtonDefaults.iconButtonColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                             contentColor = MaterialTheme.colorScheme.onSurface
@@ -171,7 +171,7 @@ fun ManageAccountsScreen(
                     ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.accounts_back))
                     }
-                },
+                } } ?: {},
                 actionContent = {
                     // Show Merge only when there are at least 2 accounts to choose between.
                     // Pro-only feature — free users see the icon (so the feature is
@@ -333,18 +333,6 @@ fun ManageAccountsScreen(
                     }
                 }
 
-                // F-Droid tip nudge after a merge — persists past the transient
-                // success banner; tapping opens the tip jar and dismisses it.
-                if (uiState.showSupportNudge) {
-                    item {
-                        Box(Modifier.padding(bottom = Spacing.sm)) {
-                            SupportNudgeCard(onClick = {
-                                showSupportDialog = true
-                                viewModel.dismissSupportNudge()
-                            })
-                        }
-                    }
-                }
 
                 // What the visible accounts hold and what the visible cards owe,
                 // each summed per currency (never across currencies).
@@ -719,8 +707,9 @@ private fun AccountsSummaryCards(
                 icon = Icons.Default.AccountBalance,
                 label = stringResource(R.string.manage_accounts_summary_held),
                 amount = CurrencyFormatter.formatByCurrency(held, keepSign = true),
-                container = MaterialTheme.colorScheme.primaryContainer,
-                content = MaterialTheme.colorScheme.onPrimaryContainer,
+                // Quiet surface; the figure is the moment, not the card.
+                container = MaterialTheme.colorScheme.surfaceContainerLow,
+                content = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
@@ -732,8 +721,8 @@ private fun AccountsSummaryCards(
                 icon = Icons.Default.CreditCard,
                 label = stringResource(R.string.manage_accounts_summary_owed),
                 amount = CurrencyFormatter.formatByCurrency(owed, keepSign = true),
-                container = MaterialTheme.colorScheme.errorContainer,
-                content = MaterialTheme.colorScheme.onErrorContainer,
+                container = MaterialTheme.colorScheme.surfaceContainerLow,
+                content = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()

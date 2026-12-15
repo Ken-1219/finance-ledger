@@ -351,6 +351,14 @@ object SharedCategoryMapping {
         "c-town"
     )
 
+    /** Fuel stations: Indian oil company outlets and common station words. Ahead of Transportation. */
+    private val FUEL = setOf(
+        "petrol", "fuel", "petroleum", "diesel", "hpcl", "hp auto care", "hp petrol", "hp pump", "hp fuel",
+        "bpcl", "bharat petroleum", "hindustan petroleum", "indian oil", "indianoil", "iocl",
+        "nayara", "jio-bp", "jio bp", "jiobp", "essar oil", "reliance petroleum", "shell",
+        "filling station", "fuel station", "service station", "petrol pump", "fuels", "jopetrol"
+    )
+
     private val TRANSPORT = setOf(
         "uber", "ola", "rapido", "metro", "irctc", "redbus", "makemytrip",
         "goibibo", "petrol", "fuel", "parking", "toll", "fastag",
@@ -916,6 +924,16 @@ object SharedCategoryMapping {
             if (excludes.any { merchantLower.contains(it) }) return false
             return includeMatchers.any { it(merchantLower) }
         }
+
+        // Keywords long enough not to turn up by chance inside another word.
+        private val longKeywords = includes.map { k -> k.filter { it.isLetterOrDigit() } }.filter { it.length >= 6 }
+        private val compactExcludes = excludes.map { k -> k.filter { it.isLetterOrDigit() } }.filter { it.isNotEmpty() }
+
+        /** A long keyword inside a run-together name ([compact]: lowercase letters and digits only). */
+        fun matchesInside(compact: String): Boolean {
+            if (compactExcludes.any { compact.contains(it) }) return false
+            return longKeywords.any { compact.contains(it) }
+        }
     }
 
     private val RULES: List<Rule> = listOf(
@@ -924,6 +942,7 @@ object SharedCategoryMapping {
         Rule("Credit Card Payment", CC_PAYMENT),
         Rule("Food & Dining", FOOD),
         Rule("Groceries", GROCERY),
+        Rule("Fuel", FUEL),
         Rule("Transportation", TRANSPORT),
         Rule("Shopping", SHOPPING + SHOPPING_EXTENDED, SHOPPING_EXCLUDE),
         Rule("Bills & Utilities", UTILITIES),
@@ -943,14 +962,28 @@ object SharedCategoryMapping {
      * Get category for a merchant name (expense-only lookup).
      */
     fun getCategory(merchantName: String): String {
-        val merchantLower = merchantName.lowercase()
+        // Card SMS often run words together ("HPAutoCareTestNagarX", "SWIGGYINSTAMART"):
+        // try the name as written, then split at case changes, then long keywords inside
+        // the run-together name.
+        val forms = listOf(merchantName.lowercase(), splitRunTogether(merchantName).lowercase()).distinct()
         for (rule in RULES) {
-            if (rule.matches(merchantLower)) {
-                return rule.categoryName
+            if (forms.any(rule::matches)) return rule.categoryName
+        }
+        // Only a name with no spaces is run together; "ERNEST SUPERMAN" is two words, not a supermarket.
+        if (merchantName.trim().none(Char::isWhitespace)) {
+            val compact = merchantName.lowercase().filter { it.isLetterOrDigit() }
+            for (rule in RULES) {
+                if (rule.matchesInside(compact)) return rule.categoryName
             }
         }
         return "Others"
     }
+
+    /** "HPAutoCareTestNagarX" -> "HP Auto Care Test Nagar X"; "Shop24x7" -> "Shop 24x7". */
+    internal fun splitRunTogether(name: String): String = name
+        .replace(Regex("(?<=[a-z])(?=[A-Z])"), " ")
+        .replace(Regex("(?<=[A-Z])(?=[A-Z][a-z])"), " ")
+        .replace(Regex("(?<=[A-Za-z])(?=[0-9])"), " ")
 
     /**
      * Determines the category based on merchant name and transaction type.

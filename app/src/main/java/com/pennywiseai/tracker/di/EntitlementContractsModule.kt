@@ -1,8 +1,6 @@
 package com.pennywiseai.tracker.di
 
 import com.pennywiseai.tracker.billing.EntitlementGate
-import com.pennywiseai.tracker.billing.license.LicenseManager
-import com.pennywiseai.tracker.core.entitlement.LicenseRestorer
 import com.pennywiseai.tracker.core.entitlement.ProEntitlement
 import dagger.Binds
 import dagger.Module
@@ -25,7 +23,4 @@ abstract class EntitlementContractsModule {
 
     @Binds
     abstract fun bindProEntitlement(impl: EntitlementGate): ProEntitlement
-
-    @Binds
-    abstract fun bindLicenseRestorer(impl: LicenseManager): LicenseRestorer
 }

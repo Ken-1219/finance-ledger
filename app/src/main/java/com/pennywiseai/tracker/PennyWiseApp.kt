@@ -66,8 +66,6 @@ fun PennyWiseApp(
     onSharedTextHandled: (() -> Unit)? = null,
     widgetDestination: NavKey? = null,
     onWidgetDestinationHandled: (() -> Unit)? = null,
-    openChat: Long? = null,
-    onOpenChatHandled: (() -> Unit)? = null,
     updateReady: Boolean = false,
     onUpdateCheck: (stillSafe: () -> Boolean) -> Unit = {},
     onUpdateRestart: () -> Unit = {},
@@ -206,24 +204,6 @@ fun PennyWiseApp(
             backStack.add(target)
         }
         onWidgetDestinationHandled?.invoke()
-    }
-    var toldChatWaits by remember(openChat) { mutableStateOf(false) }
-    NavigateWhenUnlocked(
-        request = openChat,
-        onboarded = themeUiState.hasCompletedOnboarding,
-        lock = appLockUiState,
-        currentRoute = currentRoute,
-        refreshLock = actualAppLockViewModel::refreshLockState,
-        showLockScreen = showLockScreen,
-    ) {
-        // Chat is a tab on Home, which switches to it (MainScreen). Only from Home itself:
-        // a screen above it (an unsaved edit) stays, and this waits until the user is back.
-        if (backStack.lastOrNull() == Home) {
-            onOpenChatHandled?.invoke()
-        } else if (!toldChatWaits) {
-            toldChatWaits = true
-            android.widget.Toast.makeText(context, R.string.chat_draft_after_screen, android.widget.Toast.LENGTH_LONG).show()
-        }
     }
 
     // Shake to hide / show amounts (opt-in in Settings), only while unlocked: a shake

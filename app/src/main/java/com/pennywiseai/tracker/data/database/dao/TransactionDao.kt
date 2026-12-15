@@ -448,6 +448,16 @@ interface TransactionDao {
     @Query("UPDATE transactions SET category = :to, updated_at = strftime('%Y-%m-%dT%H:%M:%f', 'now', 'localtime') WHERE id IN (:ids) AND category = :from")
     suspend fun moveCategory(ids: List<Long>, from: String, to: String): Int
 
+    /** Live SMS-detected rows still in [categories]: what automatic categorisation may revisit. */
+    @Query("""
+        SELECT * FROM transactions
+        WHERE is_deleted = 0 AND sms_body IS NOT NULL
+          AND category IN (:categories)
+          AND loan_id IS NULL AND lent_shares_total IS NULL
+          AND id NOT IN (SELECT transaction_id FROM transaction_splits)
+    """)
+    suspend fun getAutoCategorizable(categories: List<String>): List<TransactionEntity>
+
     @Query("UPDATE transactions SET category = :category, updated_at = :updatedAt WHERE id = :transactionId")
     suspend fun updateCategoryById(transactionId: Long, category: String, updatedAt: LocalDateTime)
 

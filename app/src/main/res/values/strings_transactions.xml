@@ -23,7 +23,7 @@
     <string name="txn_export_action_export">Export</string>
     <string name="txn_export_action_export_first">Export first %1$d</string>
     <string name="txn_export_action_done">Done</string>
-    <string name="txn_export_share_subject">PennyWise Transactions Export</string>
+    <string name="txn_export_share_subject">Ledger Transactions Export</string>
     <string name="txn_export_share_chooser_title">Share CSV</string>
     <string name="txn_export_action_share">Share</string>
     <string name="txn_export_action_close">Close</string>
@@ -534,7 +534,7 @@
     <string name="quick_add_voice_title">Add by voice</string>
     <string name="quick_add_voice_hint">Say a cash spend like “200 lunch”, or ask a question.</string>
     <string name="quick_add_voice_unclear">Couldn\'t find one amount in that. Try again, or type it.</string>
-    <string name="quick_add_voice_chat_hidden">Questions go to Chat, which is hidden. Show it in Appearance settings, or say a spend.</string>
+    <string name="quick_add_voice_chat_hidden">Ledger records spends and income. Say an amount and what it was for.</string>
     <string name="quick_add_voice_type">Type instead</string>
     <!-- Amount sums: the operator row above the keyboard while an amount field has focus -->
     <string name="amount_bar_done">Done</string>
@@ -582,4 +582,6 @@
     <string name="own_transfer_partner_message">%1$s · %2$s · %3$s. Count both as one move between your accounts?</string>
     <string name="own_transfer_partner_confirm">Yes, pair them</string>
     <string name="own_transfer_partner_decline">No, pick accounts</string>
+    <string name="txn_list_filter_method">Payment method</string>
+    <string name="txn_list_all_methods">All methods</string>
 </resources>

@@ -169,7 +169,8 @@ internal fun NotificationsPage(onNavigate: (NavKey) -> Unit, settingsViewModel: 
             Toast.makeText(context, R.string.settings_budget_alerts_needs_permission, Toast.LENGTH_LONG).show()
         }
     }
-    val conscienceAvailable = remember(context) { ConscienceText(context).speaksAppLanguage }
+    // Ledger sends no joke remarks about spending: the Conscience feature is off.
+    val conscienceAvailable = false
     fun needsNotificationPermission() =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             androidx.core.content.ContextCompat.checkSelfPermission(

@@ -3,7 +3,6 @@ package com.pennywiseai.tracker.data.model
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
-import com.pennywiseai.tracker.data.service.PennyWiseTools
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
@@ -93,29 +92,6 @@ data class TransactionDraft(
         internal fun saysNotYetPaid(text: String) = NOT_YET_PAID.containsMatchIn(text)
 
         /**
-         * The review card for one message. A number the message doesn't state, or a row repeated
-         * more often than its amount is stated, starts unticked: "bought coffee twice, 50 each" is
-         * real, so it's the user's call.
-         */
-        fun reviewRows(drafts: List<TransactionDraft>): List<ReviewRow> {
-            val seen = mutableMapOf<Triple<BigDecimal, String, TransactionType>, Int>()
-            val clauses = drafts.takeIf { it.size > 1 }?.let { ChatMessageFacts.clauses(it.first().sourceText, it.map { d -> d.amount }) }
-            val notPaid = drafts.firstOrNull()?.let { notYetPaid(it.sourceText, clauses, drafts.size) }.orEmpty()
-            return drafts.take(MAX_ROWS).mapIndexed { index, draft ->
-                val key = Triple(draft.amount.stripTrailingZeros(), draft.merchant.lowercase(), draft.type)
-                val nth = (seen[key] ?: 0) + 1
-                seen[key] = nth
-                val check = when {
-                    !draft.amountInMessage -> ReviewRow.Check.AMOUNT_NOT_IN_MESSAGE
-                    nth > ChatMessageFacts.timesStated(draft.sourceText, draft.amount) -> ReviewRow.Check.REPEATED
-                    notPaid[index] -> ReviewRow.Check.NOT_A_PAYMENT
-                    else -> null
-                }
-                ReviewRow(index, draft, check)
-            }
-        }
-
-        /**
          * Which rows the message doesn't say were paid, each by its own clause. One that doesn't say
          * it was done follows the clause before it: "my brother spent 200 on coffee and 400 on lunch",
          * "I will pay 100 for rent and buy shoes for 200".
@@ -136,7 +112,7 @@ data class TransactionDraft(
             (arguments["items"] as? List<*>)?.filterIsInstance<Map<String, Any?>>()
                 ?: listOf(arguments).takeIf { "amount" in arguments }.orEmpty()
 
-        private val BROKEN_ADD_CALL = Regex("\"name\"\\s*:\\s*\"${PennyWiseTools.ADD_TRANSACTIONS}\"\\s*,\\s*\"arguments\"\\s*:\\s*\\{\\s*\"items\"\\s*:\\s*\\[")
+        private val BROKEN_ADD_CALL = Regex("\"name\"\\s*:\\s*\"add_transactions\"\\s*,\\s*\"arguments\"\\s*:\\s*\\{\\s*\"items\"\\s*:\\s*\\[")
 
         /**
          * The items of an add call the runtime couldn't read. About 1 run in 20, Qwen2.5 writes a

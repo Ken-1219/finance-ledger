@@ -599,11 +599,11 @@ private fun HomeBarTitle(
             backgroundColor = profileBackgroundColor,
             size = Dimensions.Icon.large,
             shape = CircleShape,
-            initialsStyle = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+            initialsStyle = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
         )
         Spacer(modifier = Modifier.width(Spacing.smd))
         Text(
-            text = userName.ifBlank { "PennyWise" },
+            text = userName.ifBlank { "Ledger" },
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Start,
         )

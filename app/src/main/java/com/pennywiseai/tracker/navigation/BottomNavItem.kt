@@ -2,11 +2,12 @@ package com.pennywiseai.tracker.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.Analytics
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Savings
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.pennywiseai.tracker.R
 
@@ -40,24 +41,30 @@ sealed class BottomNavItem(
         icon = Icons.Default.Analytics
     )
 
-    data object Chat : BottomNavItem(
-        route = "chat",
-        titleRes = R.string.nav_chat,
-        icon = Icons.AutoMirrored.Filled.Chat
+    data object Accounts : BottomNavItem(
+        route = "accounts",
+        titleRes = R.string.nav_accounts,
+        icon = Icons.Default.AccountBalance
+    )
+
+    data object Settings : BottomNavItem(
+        route = "settings",
+        titleRes = R.string.nav_settings,
+        icon = Icons.Default.Settings
     )
 
     companion object {
         // Getters, not vals: a companion val naming the subclasses can be read
         // before they're initialised and come back null.
         /** Every tab, in bar order. */
-        val all: List<BottomNavItem> get() = listOf(Home, Transactions, Plan, Analytics, Chat)
+        val all: List<BottomNavItem> get() = listOf(Home, Transactions, Analytics, Accounts, Settings)
 
         /** Tabs the user can hide from the bar (#912). Home always stays. */
-        val hideable: List<BottomNavItem> get() = all - Home
+        val hideable: List<BottomNavItem> get() = all - Home - Settings
 
         /** The tabs to draw, given the routes the user hid. */
         fun visible(hiddenRoutes: Set<String>): List<BottomNavItem> =
-            all.filter { it == Home || it.route !in hiddenRoutes }
+            all.filter { it == Home || it == Settings || it.route !in hiddenRoutes }
 
         /**
          * Where to go when [route] is on screen right after the user hid tabs:

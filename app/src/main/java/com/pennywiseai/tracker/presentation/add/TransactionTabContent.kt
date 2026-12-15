@@ -116,7 +116,7 @@ internal fun AccountMenu(
                         text = accountType.displayName(),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.SemiBold
                     )
                 },
                 onClick = {},

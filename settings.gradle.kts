@@ -28,11 +28,10 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "pennywiseai-tracker"
+rootProject.name = "ledger"
 include(":app")
 include(":parser-core")
 include(":shared")
 include(":core:designsystem")
 include(":feature:exchangerates")
 include(":feature:learnedcategories")
-include(":baselineprofile")

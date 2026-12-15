@@ -106,19 +106,6 @@ fun FAQScreen(
                 )
             ),
             FAQCategory(
-                title = R.string.faq_ai_section,
-                items = listOf(
-                    FAQItem(
-                        question = R.string.faq_ai_download_question,
-                        answer = R.string.faq_ai_download_answer
-                    ),
-                    FAQItem(
-                        question = R.string.faq_ai_ask_question,
-                        answer = R.string.faq_ai_ask_answer
-                    )
-                )
-            ),
-            FAQCategory(
                 title = R.string.faq_accounts_section,
                 items = listOf(
                     FAQItem(
@@ -223,22 +210,6 @@ fun FAQScreen(
                     }
                 }
             }
-
-            SectionHeaderV2(title = stringResource(R.string.faq_still_need_help_section))
-            SettingsNavItem(
-                icon = Icons.Default.BugReport,
-                title = stringResource(R.string.faq_report_issue_title),
-                subtitle = stringResource(R.string.faq_report_issue_subtitle),
-                onClick = {
-                    val intent = Intent(
-                        Intent.ACTION_VIEW,
-                        Uri.parse("https://github.com/sarim2000/pennywiseai-tracker/issues/new/choose")
-                    )
-                    context.startActivity(intent)
-                },
-                position = ListItemPosition.Single,
-                trailingIcon = Icons.AutoMirrored.Filled.OpenInNew
-            )
 
             Spacer(modifier = Modifier.height(Spacing.lg))
         }

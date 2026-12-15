@@ -256,7 +256,7 @@ private fun WelcomeStep(
         verticalArrangement = Arrangement.Center
     ) {
         Image(
-            painter = painterResource(id = R.mipmap.ic_launcher_foreground),
+            painter = painterResource(id = R.drawable.ic_ledger_logo),
             contentDescription = stringResource(R.string.onboarding_logo_cd),
             modifier = Modifier
                 .size(HERO_ICON_SIZE)
@@ -269,7 +269,7 @@ private fun WelcomeStep(
         WelcomeTitle(
             text = stringResource(R.string.onboarding_welcome_title),
             style = MaterialTheme.typography.headlineLarge.copy(
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center
             ),
             played = wordmarkPlayed,
@@ -446,7 +446,7 @@ private fun ProfileStep(
             text = stringResource(R.string.onboarding_name_title),
             style = MaterialTheme.typography.headlineMedium,
             textAlign = TextAlign.Center,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.SemiBold
         )
 
         Spacer(modifier = Modifier.height(Spacing.lg))
@@ -638,7 +638,7 @@ private fun PermissionsStep(
             text = stringResource(R.string.onboarding_permission_title),
             style = MaterialTheme.typography.headlineMedium,
             textAlign = TextAlign.Center,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.SemiBold
         )
 
         Spacer(modifier = Modifier.height(Spacing.md))
@@ -742,7 +742,7 @@ private fun BackgroundAccessStep() {
         Text(
             text = stringResource(R.string.background_access_title),
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.SemiBold
         )
         BackgroundAccessChecklist()
     }
@@ -772,7 +772,7 @@ private fun SmsScanStep(uiState: OnBoardingUiState, showNotificationReason: Bool
                 text = stringResource(R.string.onboarding_scan_in_progress),
                 style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.SemiBold
             )
 
             Spacer(modifier = Modifier.height(Spacing.md))
@@ -833,7 +833,7 @@ private fun SmsScanStep(uiState: OnBoardingUiState, showNotificationReason: Bool
                 text = stringResource(R.string.onboarding_scan_complete),
                 style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.SemiBold
             )
 
             Spacer(modifier = Modifier.height(Spacing.md))
@@ -880,7 +880,7 @@ private fun SmsScanStep(uiState: OnBoardingUiState, showNotificationReason: Bool
                 text = stringResource(R.string.onboarding_scan_title),
                 style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.SemiBold
             )
 
             Spacer(modifier = Modifier.height(Spacing.md))
@@ -916,17 +916,6 @@ private fun MissingBankCard() {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSecondaryContainer
             )
-            TextButton(
-                onClick = {
-                    // ponytail: no browser installed → ActivityNotFoundException is swallowed, nothing else to offer
-                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, BANK_REQUEST_URL.toUri())) }
-                },
-                modifier = Modifier.align(Alignment.End),
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSecondaryContainer),
-                shapes = ButtonDefaults.shapes()
-            ) {
-                Text(stringResource(R.string.onboarding_bank_missing_action))
-            }
         }
     }
 }
@@ -960,7 +949,7 @@ private fun AccountSetupStep(
                 text = stringResource(R.string.onboarding_all_set),
                 style = MaterialTheme.typography.headlineMedium,
                 textAlign = TextAlign.Center,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.SemiBold
             )
 
             Spacer(modifier = Modifier.height(Spacing.md))
@@ -976,7 +965,7 @@ private fun AccountSetupStep(
                 text = stringResource(R.string.onboarding_main_account_title),
                 style = MaterialTheme.typography.headlineMedium,
                 textAlign = TextAlign.Center,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.SemiBold
             )
 
             Spacer(modifier = Modifier.height(Spacing.md))
@@ -1257,8 +1246,6 @@ private fun currencyLabel(code: String): String {
 // Onboarding-only geometry. These are intentionally larger than any in-app
 // token: full-screen illustrative moments, not list chrome.
 private val HERO_ICON_SIZE = 100.dp
-private const val BANK_REQUEST_URL =
-    "https://github.com/sarim2000/pennywiseai-tracker/issues/new?template=bank_support_request.yml"
 private val PSEUDO_REGIONS = setOf("XA", "XB")
 private val HERO_ICON_SIZE_SMALL = 80.dp
 private val OPTION_TILE_SIZE = 72.dp

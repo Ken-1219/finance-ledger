@@ -76,8 +76,15 @@ class QuickAddActivityTest {
         CategoryEntity(name = "Salary", color = "#000000", isIncome = true),
     )
 
-    private fun route(text: String, chatOpen: Boolean = true, modelReady: Boolean = true) =
-        QuickAddActivity.voiceRoute(text, voiceCategories, "JOD", chatOpen, modelReady, today = LocalDate.of(2026, 3, 10))
+    private fun route(text: String) =
+        QuickAddActivity.voiceRoute(text, voiceCategories, "JOD", today = LocalDate.of(2026, 3, 10))
+
+    @Test
+    fun `a question gets the entries-only note and two amounts are unclear`() {
+        assertEquals(QuickAddActivity.VoiceRoute.ChatHidden, route("how much did I spend on food this month"))
+        assertEquals(QuickAddActivity.VoiceRoute.ChatHidden, route("I will pay 500 rent tomorrow"))
+        assertEquals(QuickAddActivity.VoiceRoute.Unclear, route("lunch 200 and taxi 50"))
+    }
 
     @Test
     fun `a spend said fills the sheet, type and currency included`() {
@@ -93,22 +100,6 @@ class QuickAddActivityTest {
     }
 
     @Test
-    fun `a question or two amounts go to Chat`() {
-        assertEquals(QuickAddActivity.VoiceRoute.Chat, route("how much did I spend on food this month"))
-        assertEquals(QuickAddActivity.VoiceRoute.Chat, route("كم صرفت هذا الشهر"))
-        assertEquals(QuickAddActivity.VoiceRoute.Chat, route("lunch 200 and taxi 50"))
-    }
-
-    @Test
-    fun `with no model two amounts stay here, a question still goes to Chat`() {
-        // Chat could only keep these, not record them.
-        assertEquals(QuickAddActivity.VoiceRoute.Unclear, route("2 coffees 10", modelReady = false))
-        assertEquals(QuickAddActivity.VoiceRoute.Unclear, route("taxi 30 last monday", modelReady = false))
-        assertEquals(QuickAddActivity.VoiceRoute.Chat, route("how much did I spend on food", modelReady = false))
-        assertEquals(QuickAddActivity.VoiceRoute.Chat, route("I will pay 500 rent tomorrow", modelReady = false))
-    }
-
-    @Test
     fun `a spend whose amount wasn't heard stays here, not Chat`() {
         // The recognizer dropped the digits, or said the number in words.
         assertEquals(QuickAddActivity.VoiceRoute.Unclear, route("lunch cash"))
@@ -116,11 +107,4 @@ class QuickAddActivityTest {
         assertEquals(QuickAddActivity.VoiceRoute.Unclear, route("0 lunch"))
     }
 
-    @Test
-    fun `with Chat hidden a question has nowhere to go`() {
-        assertEquals(QuickAddActivity.VoiceRoute.ChatHidden, route("how much did I spend on food", chatOpen = false))
-        assertEquals(QuickAddActivity.VoiceRoute.Unclear, route("lunch 200 and taxi 50", chatOpen = false))
-        assertTrue(route("200 lunch", chatOpen = false) is QuickAddActivity.VoiceRoute.Fill)
-        assertEquals(QuickAddActivity.VoiceRoute.Unclear, route("  "))
-    }
 }

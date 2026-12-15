@@ -96,7 +96,7 @@ class UserPreferencesStorageGoldenTest {
         assertFalse(snapshot.unifiedCurrencyMode)
         assertEquals("INR", snapshot.displayCurrency)
         assertTrue(snapshot.blurEffectsEnabled)
-        assertEquals("FLOATING", snapshot.navBarStyle.name)
+        assertEquals("NORMAL", snapshot.navBarStyle.name)
         assertEquals(emptySet<String>(), snapshot.hiddenNavTabs)
         assertEquals("AURORA", snapshot.coverStyle.name)
         assertEquals("User", snapshot.userName)

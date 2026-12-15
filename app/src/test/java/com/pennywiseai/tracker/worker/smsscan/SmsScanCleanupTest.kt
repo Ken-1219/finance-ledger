@@ -3,7 +3,6 @@ package com.pennywiseai.tracker.worker.smsscan
 import com.pennywiseai.tracker.data.database.PennyWiseDatabase
 import com.pennywiseai.tracker.data.database.withTransaction
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
-import com.pennywiseai.tracker.data.repository.LlmRepository
 import com.pennywiseai.tracker.data.repository.TransactionRepository
 import com.pennywiseai.tracker.data.repository.UnrecognizedSmsRepository
 import com.pennywiseai.tracker.domain.repository.RuleRepository
@@ -22,14 +21,12 @@ class SmsScanCleanupTest {
     private val transactions = mockk<TransactionRepository>(relaxed = true)
     private val balances = mockk<AccountBalanceRepository>(relaxed = true)
     private val rules = mockk<RuleRepository>(relaxed = true)
-    private val llm = mockk<LlmRepository>(relaxed = true)
     private val database = mockk<PennyWiseDatabase>()
     private val cleanup = SmsScanCleanup(
         unrecognizedSmsRepository = mockk<UnrecognizedSmsRepository>(relaxed = true),
         transactionRepository = transactions,
         accountBalanceRepository = balances,
         ruleRepository = rules,
-        llmRepository = llm,
         database = database,
     )
 
@@ -85,14 +82,5 @@ class SmsScanCleanupTest {
 
         coVerify(exactly = 1) { balances.deletePhantomGPayAccountIfQualifies("State Bank of India", "1111") }
         coVerify(exactly = 1) { balances.deletePhantomGPayAccountIfQualifies("State Bank of India", "2222") }
-    }
-
-    @Test
-    fun `the AI prompt is refreshed only when something was saved`() = runBlocking {
-        cleanup.run(savedAny = false)
-        coVerify(exactly = 0) { llm.updateSystemPrompt() }
-
-        cleanup.run(savedAny = true)
-        coVerify(exactly = 1) { llm.updateSystemPrompt() }
     }
 }

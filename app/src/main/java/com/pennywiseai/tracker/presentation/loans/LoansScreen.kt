@@ -238,7 +238,7 @@ private fun LoanPersonRow(
             Text(
                 text = person.name.take(1).uppercase(),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.inkOnWash(accent, 0.15f)
             )
         }

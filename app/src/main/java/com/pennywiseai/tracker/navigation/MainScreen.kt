@@ -40,8 +40,6 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.NavDisplay
 import com.pennywiseai.tracker.R
-import com.pennywiseai.tracker.data.model.ChatLink
-import com.pennywiseai.tracker.data.model.PlanLink
 import com.pennywiseai.tracker.data.preferences.NavBarStyle
 import com.pennywiseai.tracker.domain.model.TransactionTypeFilter
 import com.pennywiseai.tracker.presentation.accounts.AddAccountScreen
@@ -51,7 +49,6 @@ import com.pennywiseai.tracker.presentation.add.QuickAddDraft
 import com.pennywiseai.tracker.presentation.add.QuickAddSheet
 import com.pennywiseai.tracker.presentation.add.QuickAddViewModel
 import com.pennywiseai.tracker.presentation.budgetgroups.BudgetCategoryRows
-import com.pennywiseai.tracker.presentation.chat.ChatTabViewModel
 import com.pennywiseai.tracker.presentation.common.TimePeriod
 import com.pennywiseai.tracker.presentation.home.HomeFigureRows
 import com.pennywiseai.tracker.presentation.home.HomeScreen
@@ -78,7 +75,6 @@ import com.pennywiseai.tracker.ui.components.NavDockState
 import com.pennywiseai.tracker.ui.components.SpotlightTutorial
 import com.pennywiseai.tracker.ui.components.TabProfile
 import com.pennywiseai.tracker.ui.components.WhatsNewDialog
-import com.pennywiseai.tracker.ui.components.mascot.rememberChatTabReaction
 import com.pennywiseai.tracker.ui.viewmodel.MainViewModel
 import com.pennywiseai.tracker.ui.viewmodel.SpotlightViewModel
 import com.pennywiseai.tracker.ui.viewmodel.ThemeViewModel
@@ -90,8 +86,9 @@ private fun tabOf(key: NavKey?): BottomNavItem? = when (key) {
     Home -> BottomNavItem.Home
     is Transactions -> BottomNavItem.Transactions
     is Plan -> BottomNavItem.Plan
+    ManageAccounts -> BottomNavItem.Accounts
+    Settings -> BottomNavItem.Settings
     Analytics -> BottomNavItem.Analytics
-    Chat -> BottomNavItem.Chat
     else -> null
 }
 
@@ -100,21 +97,10 @@ private fun rootOf(tab: BottomNavItem): NavKey = when (tab) {
     BottomNavItem.Home -> Home
     BottomNavItem.Transactions -> Transactions()
     BottomNavItem.Plan -> Plan()
+    BottomNavItem.Accounts -> ManageAccounts
+    BottomNavItem.Settings -> Settings
     BottomNavItem.Analytics -> Analytics
-    BottomNavItem.Chat -> Chat
 }
-
-/** The list behind a chat figure: its days, its category, its profile, and only its currency. */
-internal fun transactionsFor(link: ChatLink) = Transactions(
-    category = link.category,
-    period = TimePeriod.CUSTOM.name,
-    currency = link.currency,
-    startDate = link.start.toEpochDay(),
-    endDate = link.end.toEpochDay(),
-    currencyOnly = true,
-    profilePinned = true,
-    profileId = link.profileId,
-)
 
 /** The list behind a Home figure: its type, its days, its profile, and its currency. */
 internal fun transactionsFor(rows: HomeFigureRows) = Transactions(
@@ -200,7 +186,6 @@ fun MainScreen(
     val themeViewModel = themeViewModel ?: hiltViewModel()
     val spotlightViewModel = spotlightViewModel ?: hiltViewModel()
     val mainViewModel = mainViewModel ?: hiltViewModel()
-    val chatTabViewModel: ChatTabViewModel = hiltViewModel()
     // Root-level screens (details, editors) open above the tabs.
     val openRoot: (NavKey) -> Unit = { rootBackStack?.navigate(it) }
 
@@ -211,8 +196,9 @@ fun MainScreen(
         BottomNavItem.Home to rememberNavBackStack(Home),
         BottomNavItem.Transactions to rememberNavBackStack(Transactions()),
         BottomNavItem.Plan to rememberNavBackStack(Plan()),
+        BottomNavItem.Accounts to rememberNavBackStack(ManageAccounts),
+        BottomNavItem.Settings to rememberNavBackStack(Settings),
         BottomNavItem.Analytics to rememberNavBackStack(Analytics),
-        BottomNavItem.Chat to rememberNavBackStack(Chat),
     )
     var currentTabRoute by rememberSaveable { mutableStateOf(BottomNavItem.Home.route) }
     // The tab a link (e.g. Ask's "see your bills") jumped to Plan from: Back from Plan's
@@ -267,7 +253,7 @@ fun MainScreen(
 
     // What a Settings row opens lives either in this tab's graph or above the tabs.
     fun openFromSettings(tab: BottomNavItem, key: NavKey) = when (key) {
-        is Rules, Loans, Reimbursements, RecurringTransactions, ExchangeRates, TransactionGroups, Webhooks, AiAccess, BackgroundAccess, SmsCheckup, LearnedCategories,
+        is Rules, Loans, Reimbursements, RecurringTransactions, ExchangeRates, TransactionGroups, BackgroundAccess, SmsCheckup, LearnedCategories,
         is BudgetGroups -> openRoot(key)
         else -> open(tab, key)
     }
@@ -301,14 +287,6 @@ fun MainScreen(
             openPlan(currentTab, it.section)
             onWidgetPlanHandled()
         }
-    }
-
-    // An explicit "ask the owl" opens Ask itself, not whatever the Chat tab was left on
-    // (a tab tap still restores that). Does nothing while the Ask tab is hidden.
-    fun openAsk() {
-        if (BottomNavItem.Chat.route in themeState.hiddenNavTabs) return
-        tabStacks.getValue(BottomNavItem.Chat).resetTo(Chat)
-        selectTab(BottomNavItem.Chat)
     }
 
     // Tab bar tap: show that tab as it was left; reselecting the tab on screen
@@ -355,15 +333,6 @@ fun MainScreen(
             selectTab(BottomNavItem.Home)
             if (left != BottomNavItem.Home) tabStacks.getValue(left).resetTo(rootOf(left))
         }
-    }
-
-    // A question said to the quick add mic: once the app is unlocked and back on Home
-    // (PennyWiseApp), Chat shows, once; Chat puts the question in its box when the box is there.
-    val openChat by mainViewModel.openChat.collectAsStateWithLifecycle()
-    LaunchedEffect(openChat, themeState.isLoading) {
-        if (!openChat || themeState.isLoading) return@LaunchedEffect
-        mainViewModel.chatOpened()
-        openAsk()
     }
 
     // The "+" (Home, Transactions): a quick sheet over the tabs. Its fuller paths open the
@@ -614,7 +583,6 @@ fun MainScreen(
         entry<Analytics> { key ->
             TabRoot(tab) {
                 com.pennywiseai.tracker.presentation.analytics.AnalyticsScreen(
-                    onNavigateToChat = { openAsk() },
                     onNavigateToTransactions = { drill ->
                         open(
                             tab,
@@ -646,39 +614,14 @@ fun MainScreen(
                     onNavigateToCalendar = {
                         openRoot(SpendCalendar)
                     },
-                    onNavigateToInsights = { openRoot(Insights) },
-                    askAvailable = BottomNavItem.Chat.route !in themeState.hiddenNavTabs
+                    onNavigateToInsights = { openRoot(Insights) }
                 )
-            }
-        }
-
-        entry<Chat> { key ->
-            TabRoot(tab) {
-                // Hidden AI tab: don't start the chat (and its model) for
-                // the frame before the fallback to Home lands.
-                if (BottomNavItem.Chat.route !in themeState.hiddenNavTabs) {
-                    com.pennywiseai.tracker.presentation.chat.ChatScreen(
-                        modifier = Modifier.imePadding(),
-                        onNavigateToSettings = {
-                            open(tab, SettingsPage(SettingsSection.AI))
-                        },
-                        onOpenLink = { link ->
-                            when (link) {
-                                is ChatLink -> open(tab, transactionsFor(link))
-                                is PlanLink -> when (link.plan) {
-                                    PlanLink.Plan.BUDGETS -> openPlan(tab, PlanSection.BUDGETS)
-                                    PlanLink.Plan.BILLS -> openPlan(tab, PlanSection.BILLS)
-                                }
-                            }
-                        }
-                    )
-                }
             }
         }
 
         entry<Settings> { key ->
             SettingsScreen(
-                onNavigateBack = { backFrom(tab, key) },
+                onNavigateBack = if (tab == BottomNavItem.Settings) null else { { backFrom(tab, key) } },
                 onNavigate = { openFromSettings(tab, it) }
             )
         }
@@ -739,9 +682,7 @@ fun MainScreen(
             val viewModel: ManageAccountsViewModel = hiltViewModel()
             ManageAccountsScreen(
                 viewModel = viewModel,
-                onNavigateBack = {
-                    backFrom(tab, key)
-                },
+                onNavigateBack = if (tab == BottomNavItem.Accounts) null else { { backFrom(tab, key) } },
                 onNavigateToAddAccount = {
                     open(tab, AddAccount)
                 },
@@ -841,9 +782,7 @@ fun MainScreen(
                 // the tabs, and holds one made there until the bar is back and past its
                 // entrance. A hidden Chat tab shows nothing and doesn't follow the scan.
                 var barSettled by remember { mutableStateOf(false) }
-                val chatReaction = if (BottomNavItem.Chat.route !in hiddenTabs) {
-                    rememberChatTabReaction(chatTabViewModel.reactions, chatTabViewModel.scan, barSettled, barVisible)
-                } else null
+                val chatReaction: com.pennywiseai.tracker.ui.components.mascot.MascotReaction? = null
                 PennyWiseBottomNavigation(
                     selectedRoute = lastTabRoute[0],
                     onTabSelected = ::onTabClick,
@@ -871,11 +810,6 @@ fun MainScreen(
                     onSubscription = {
                         quickAdd = false
                         openRoot(it.toRoute(AddForm.SUBSCRIPTION))
-                    },
-                    onAsk = {
-                        quickAddViewModel.askInChat(it)
-                        quickAdd = false
-                        openAsk()
                     },
                     viewModel = quickAddViewModel
                 )

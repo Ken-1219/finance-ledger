@@ -850,10 +850,6 @@ class SmsBroadcastReceiver : BroadcastReceiver() {
             )
             val repository = entryPoint.transactionRepository()
             val saved = repository.getTransactionById(transactionId) ?: return
-            // Beside the alert, not ahead of it: its history reads mustn't hold the alert up.
-            conscience = receiverScope.launch {
-                entryPoint.conscienceManager().onLiveTransaction(saved.id, timestamp)
-            }
             // The same bill as last month (or week, or year)? Offer to track it.
             // Capped (one offer per merchant per 90 days, one a day): a missed offer
             // isn't lost, the Subscriptions screen lists it under "Suggested".

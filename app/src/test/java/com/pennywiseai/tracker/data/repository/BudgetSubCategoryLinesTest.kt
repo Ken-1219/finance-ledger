@@ -23,7 +23,6 @@ import com.pennywiseai.tracker.navigation.transactionsFor
 import com.pennywiseai.tracker.presentation.budgetgroups.BudgetGroupEditUiState
 import com.pennywiseai.tracker.presentation.budgetgroups.CategoryBudgetItem
 import com.pennywiseai.tracker.presentation.budgetgroups.categoryRows
-import com.pennywiseai.tracker.widget.unifiedGroupSpending
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -124,15 +123,12 @@ class BudgetSubCategoryLinesTest {
         val repo = repository(group)
         val raw = repo.getGroupSpendingAllCurrencies(month.year, month.monthValue).first()
         val home = homeBudgetSummary(raw, displayCurrency = "INR", baseCurrency = "INR") { amount, _, _ -> amount }.groups.single()
-        val carries = raw.budgetsWithCategories.associate { it.budget.id to raw.carryFor(it, "INR", "INR", asIs) }
-        val widget = unifiedGroupSpending(raw, carries, asIs, { it }, ownWindows = true).single()
         val breakdown = repo.getBudgetWindowBreakdown(group.budget, window, "INR")
         val unifiedBreakdown = repo.getBudgetWindowBreakdown(group.budget, window, "INR", asIs)
         mapOf(
             "native card" to budgets(repo, unified = false).let { it.categorySpending.lines() to it.totalActual.plain() },
             "unified card" to budgets(repo, unified = true).let { it.categorySpending.lines() to it.totalActual.plain() },
             "unified Home" to (home.categorySpending.lines() to home.totalActual.plain()),
-            "unified widget" to (widget.categorySpending.lines() to widget.totalActual.plain()),
             "native breakdown" to (breakdown.categorySpending.lines() to breakdown.totalActual.plain()),
             "unified breakdown" to (unifiedBreakdown.categorySpending.lines() to unifiedBreakdown.totalActual.plain()),
         )

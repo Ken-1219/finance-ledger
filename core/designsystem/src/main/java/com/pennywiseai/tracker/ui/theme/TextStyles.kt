@@ -58,17 +58,17 @@ object PennyWiseText {
      *  with `TextAutoSize` rather than letting a long amount wrap or clip. */
     val amountHeadline: TextStyle
         @Composable @ReadOnlyComposable
-        get() = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold).money()
+        get() = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.SemiBold).money()
 
     /** A section total: monthly spend, budget cap, card balance. */
     val amountLarge: TextStyle
         @Composable @ReadOnlyComposable
-        get() = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold).money()
+        get() = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold).money()
 
     /** A summary figure inside a card or tile. */
     val amountMedium: TextStyle
         @Composable @ReadOnlyComposable
-        get() = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold).money()
+        get() = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold).money()
 
     /** The trailing amount on a transaction / list row. */
     val amountRow: TextStyle
@@ -104,7 +104,7 @@ object PennyWiseText {
     /** Upper-case, widely tracked label above a summary figure ("TOTAL", "AVERAGE"). */
     val overline: TextStyle
         @Composable @ReadOnlyComposable
-        get() = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+        get() = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
 
     /**
      * Axis ticks, value labels and legends drawn *inside* a chart.

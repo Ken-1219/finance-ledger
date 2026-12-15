@@ -40,7 +40,7 @@ fun ParsedTransaction.toEntity(): TransactionEntity {
         id = 0, // Auto-generated
         amount = amount,
         merchantName = normalizedMerchant ?: "Unknown Merchant",
-        category = determineCategory(merchant, entityType),
+        category = BuiltinCategoryNames.current(AutoCategory.categoryFor(merchant, entityType, smsBody)),
         transactionType = entityType,
         dateTime = dateTime,
         description = null,
@@ -211,11 +211,6 @@ private fun normalizeMerchantName(name: String): String {
  * Determines the category based on merchant name and transaction type.
  * Delegates to SharedCategoryMapping (single source of truth).
  */
-private fun determineCategory(merchant: String?, type: TransactionType): String {
-    val merchantName = merchant ?: return "Others"
-    return BuiltinCategoryNames.current(SharedCategoryMapping.determineCategory(merchantName, type.name))
-}
-
 /**
  * Extension to map parser-core TransactionType to database entity TransactionType
  */

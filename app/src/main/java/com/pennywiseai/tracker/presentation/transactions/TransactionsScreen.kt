@@ -142,6 +142,7 @@ fun TransactionsScreen(
     val profiles by viewModel.profiles.collectAsStateWithLifecycle()
     val profileAccountKeys by viewModel.profileAccountKeys.collectAsStateWithLifecycle()
     val accountFilter by viewModel.accountFilter.collectAsStateWithLifecycle()
+    val methodFilter by viewModel.methodFilter.collectAsStateWithLifecycle()
     val accountOptions by viewModel.accountOptions.collectAsStateWithLifecycle()
     val tagFilter by viewModel.tagFilter.collectAsStateWithLifecycle()
     val alsoTagFilter by viewModel.alsoTagFilter.collectAsStateWithLifecycle()
@@ -190,6 +191,7 @@ fun TransactionsScreen(
         transactionTypeFilter != TransactionTypeFilter.ALL ||
         selectedProfileId != null ||
         accountFilter != null ||
+        methodFilter != null ||
         tagFilter != null ||
         hasCurrencyFilter ||
         customDateRange != null
@@ -821,6 +823,8 @@ fun TransactionsScreen(
             accountOptions = accountOptions,
             accountFilter = accountFilter,
             onAccountSelected = { picked { viewModel.setAccountFilter(it) } },
+            methodFilter = methodFilter,
+            onMethodSelected = { picked { viewModel.setMethodFilter(it) } },
             profiles = profiles,
             selectedProfileId = selectedProfileId,
             onProfileSelected = { picked { viewModel.setSelectedProfile(it) } },

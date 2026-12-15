@@ -24,7 +24,6 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.export.ExportResult
 import com.pennywiseai.tracker.ui.components.SupportDevelopmentDialog
-import com.pennywiseai.tracker.ui.components.SupportNudgeCard
 import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
 import com.pennywiseai.tracker.ui.components.readableProgressColors
 import com.pennywiseai.tracker.ui.theme.Dimensions
@@ -276,11 +275,6 @@ fun ExportTransactionsDialog(
                             }
                         }
 
-                        // F-Droid-only, frequency-capped tip-jar nudge.
-                        if (showSupportNudge) {
-                            Spacer(modifier = Modifier.height(12.dp))
-                            SupportNudgeCard(onClick = { showSupportDialog = true })
-                        }
                     }
 
                     is ExportState.Error -> {

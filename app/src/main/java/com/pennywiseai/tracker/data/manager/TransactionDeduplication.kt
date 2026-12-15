@@ -126,6 +126,7 @@ object TransactionDeduplication {
         val timestamp = saved.dateTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         return BankParserFactory.getParsers(sender).firstNotNullOfOrNull { parser ->
             runCatching { parser.parse(body, sender, timestamp) }.getOrNull()?.takeUnless { it.type == TransactionType.BALANCE_UPDATE }
+                ?.let(com.pennywiseai.parser.core.CardBillPayment::settle)
         }
     }
 

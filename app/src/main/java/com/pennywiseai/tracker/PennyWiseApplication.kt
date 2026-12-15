@@ -6,7 +6,6 @@ import android.os.Bundle
 import android.os.StrictMode
 import androidx.compose.material3.ComposeMaterial3Flags
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.glance.appwidget.updateAll
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.pennywiseai.tracker.data.database.entity.builtinKey
@@ -16,7 +15,6 @@ import com.pennywiseai.tracker.ui.icons.CategoryMapping
 import com.pennywiseai.tracker.utils.AmountPrivacy
 import com.pennywiseai.tracker.utils.AppDates
 import com.pennywiseai.tracker.utils.CurrencyFormatter
-import com.pennywiseai.tracker.worker.WebhookSyncScheduler
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -46,9 +44,6 @@ class PennyWiseApplication : Application(), Configuration.Provider {
     lateinit var appLockRepository: AppLockRepository
 
     @Inject
-    lateinit var purchaseGateway: com.pennywiseai.tracker.billing.PurchaseGateway
-
-    @Inject
     lateinit var userPreferencesRepository: UserPreferencesRepository
 
     @Inject
@@ -58,13 +53,10 @@ class PennyWiseApplication : Application(), Configuration.Provider {
     lateinit var scheduledFolderBackupScheduler: com.pennywiseai.tracker.worker.ScheduledFolderBackupScheduler
 
     @Inject
-    lateinit var webhookSyncScheduler: WebhookSyncScheduler
+    lateinit var autoRecategorizer: com.pennywiseai.tracker.data.manager.AutoRecategorizer
 
     @Inject
     lateinit var goalRepository: com.pennywiseai.tracker.data.repository.GoalRepository
-
-    @Inject
-    lateinit var nextBillsWidgetChanges: com.pennywiseai.tracker.widget.NextBillsWidgetChanges
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var activityReferences = 0
@@ -145,34 +137,6 @@ class PennyWiseApplication : Application(), Configuration.Provider {
                 userPreferencesRepository.weeklySummaryEnabled.first()
             )
         }
-        applicationScope.launch { webhookSyncScheduler.observeSchedule() }
-
-        // Goal widgets (#914): one hook for every goal write (screens, Add to goal,
-        // restore, a linked transaction edited or deleted) instead of one per call site.
-        // ponytail: re-queries goals on any transactions-table write; cheap at goal-list sizes.
-        applicationScope.launch {
-            goalRepository.observeGoals().distinctUntilChanged().drop(1).collect {
-                com.pennywiseai.tracker.widget.GoalWidgetUpdateWorker.enqueueOneShot(this@PennyWiseApplication)
-            }
-        }
-
-        // Next bills widget: whatever changes the bills it lists (transactions also reach it
-        // through WidgetRefresher).
-        applicationScope.launch { nextBillsWidgetChanges.watch() }
-
-        // Challenge widget: a challenge started, given up, finished or moved on from in Plan,
-        // or a scan's cursor moving past its days, which settles them (a scan that finds
-        // nothing new refreshes no other widget).
-        applicationScope.launch {
-            combine(
-                userPreferencesRepository.challenges,
-                userPreferencesRepository.getLastScanTimestamp(),
-                userPreferencesRepository.lastScanRecord.map { it?.owesFullWindow == true },
-                ::Triple,
-            ).distinctUntilChanged().drop(1).collect {
-                com.pennywiseai.tracker.widget.ChallengeWidgetUpdateWorker.enqueueOneShot(this@PennyWiseApplication)
-            }
-        }
 
         // Keep CurrencyFormatter's number-format style in sync with the user's
         // preference. CurrencyFormatter is a stateless object used from non-Compose
@@ -202,21 +166,15 @@ class PennyWiseApplication : Application(), Configuration.Provider {
         applicationScope.launch {
             runCatching { categoryRepository.addMissingBuiltins() }
                 .onFailure { android.util.Log.w("PennyWiseApp", "Adding new built-in categories failed", it) }
+            // After the built-ins exist: give rows still waiting for a category the newer rules.
+            runCatching { autoRecategorizer.runOnce() }
+                .onFailure { android.util.Log.w("PennyWiseApp", "Automatic recategorisation failed", it) }
         }
 
         // Mirror user category styles (color + emoji/icon, #760) into CategoryMapping so
         // icon call sites outside ViewModels can render custom categories.
         applicationScope.launch {
-            var shownOnWidgets: Map<String, Pair<String, String?>>? = null
             categoryRepository.getAllCategories().collectLatest { categories ->
-                // The widgets keep each category's colour and icon in their snapshots:
-                // redraw them when one changes, rather than at their next refresh.
-                val visuals = categories.associate { it.name to (it.color to it.icon) }
-                if (shownOnWidgets != null && shownOnWidgets != visuals) {
-                    com.pennywiseai.tracker.widget.RecentTransactionsWidgetUpdateWorker.enqueueOneShot(this@PennyWiseApplication)
-                    com.pennywiseai.tracker.widget.CategoryPieWidgetUpdateWorker.enqueueOneShot(this@PennyWiseApplication)
-                }
-                shownOnWidgets = visuals
                 com.pennywiseai.tracker.data.mapper.BuiltinCategoryNames.update(categories)
                 val seedColors = com.pennywiseai.shared.data.bootstrap.DefaultCategoryData.ALL.associate { it.name to it.colorHex }
                 val styles = categories.associate {
@@ -237,28 +195,6 @@ class PennyWiseApplication : Application(), Configuration.Provider {
         }
     }
 
-    private var billingRefreshed = false
-
-    /**
-     * Billing-entitlement sync, once per process, the first time a screen
-     * opens. Not in [onCreate]: the process also starts for an incoming SMS,
-     * a bank notification, a worker or a widget, and connecting to Play
-     * Billing there also queues the library's own usage logs for upload
-     * (#881). Those starts don't need a fresh check — the cached entitlement
-     * (DataStore) covers them. No-op on F-Droid. A failure keeps the cache.
-     */
-    private fun refreshBillingOnce() {
-        if (billingRefreshed) return
-        billingRefreshed = true
-        applicationScope.launch {
-            try {
-                purchaseGateway.refresh()
-            } catch (e: Exception) {
-                android.util.Log.w("PennyWiseApp", "Initial billing refresh failed: ${e.message}", e)
-            }
-        }
-    }
-
     private var lastLocales: android.os.LocaleList? = null
 
     // Widgets bake translated text into their stored snapshots, so rebuild them
@@ -268,10 +204,6 @@ class PennyWiseApplication : Application(), Configuration.Provider {
         com.pennywiseai.tracker.utils.useLatinDigitsByDefault()
         val locales = newConfig.locales
         if (lastLocales != null && locales != lastLocales) {
-            com.pennywiseai.tracker.widget.WidgetLanguageChanges.value++
-            com.pennywiseai.tracker.widget.WidgetRefresher.refreshTransactionWidgets(this)
-            // The cash button has no snapshot or worker; redraw its label directly.
-            applicationScope.launch { com.pennywiseai.tracker.widget.AddTransactionWidget().updateAll(this@PennyWiseApplication) }
         }
         lastLocales = locales
     }
@@ -288,7 +220,6 @@ class PennyWiseApplication : Application(), Configuration.Provider {
             if (!isAppInForeground) {
                 // App came to foreground
                 isAppInForeground = true
-                refreshBillingOnce()
             }
         }
 

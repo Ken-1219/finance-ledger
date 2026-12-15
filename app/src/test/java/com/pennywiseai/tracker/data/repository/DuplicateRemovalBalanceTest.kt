@@ -96,7 +96,6 @@ class DuplicateRemovalBalanceTest {
         transactionRepository = transactions,
         accountBalanceRepository = balances,
         ruleRepository = mockk(relaxed = true),
-        llmRepository = mockk(relaxed = true),
         database = database,
     )
 

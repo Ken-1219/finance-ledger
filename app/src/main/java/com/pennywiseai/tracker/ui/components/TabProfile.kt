@@ -66,7 +66,7 @@ fun TabProfileButton(modifier: Modifier = Modifier) {
             imageUri = profile.imageUri,
             backgroundColor = profile.backgroundColor,
             size = Dimensions.Icon.avatar,
-            shape = MaterialShapes.Cookie9Sided.toShape(),
+            shape = MaterialShapes.Circle.toShape(),
             onClick = profile.onClick,
         )
     }
@@ -83,7 +83,7 @@ fun ProfileAvatar(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     /** The initials' style when there is no picture; a big avatar passes a bigger one. */
-    initialsStyle: TextStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+    initialsStyle: TextStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
 ) {
     val fill = if (backgroundColor != 0) Color(backgroundColor) else MaterialTheme.colorScheme.primaryContainer
     // A picked colour has no on* role of its own.

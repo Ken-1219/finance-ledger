@@ -45,70 +45,87 @@ import com.pennywiseai.tracker.ui.theme.colorscheme.TokyoNightColorScheme
 import com.pennywiseai.tracker.ui.theme.colorscheme.YinYangColorScheme
 import com.pennywiseai.tracker.ui.theme.colorscheme.YotsubaColorScheme
 
-/** Also read by the home-screen widgets' Glance theme (PennyWiseWidgetTheme in :app). */
+/**
+ * Ledger's one scheme, in light and dark. Graphite neutrals for every surface (no hue in
+ * the chrome), ledger-green ink as the single accent, and every surface container set
+ * explicitly so Material's lavender baseline never shows through.
+ */
 val LightColorScheme = lightColorScheme(
-    primary = md_theme_light_primary,
-    onPrimary = md_theme_light_onPrimary,
-    primaryContainer = md_theme_light_primaryContainer,
-    onPrimaryContainer = md_theme_light_onPrimaryContainer,
-    secondary = md_theme_light_secondary,
-    onSecondary = md_theme_light_onSecondary,
-    secondaryContainer = md_theme_light_secondaryContainer,
-    onSecondaryContainer = md_theme_light_onSecondaryContainer,
-    tertiary = md_theme_light_tertiary,
-    onTertiary = md_theme_light_onTertiary,
-    tertiaryContainer = md_theme_light_tertiaryContainer,
-    onTertiaryContainer = md_theme_light_onTertiaryContainer,
-    error = md_theme_light_error,
-    onError = md_theme_light_onError,
-    errorContainer = md_theme_light_errorContainer,
-    onErrorContainer = md_theme_light_onErrorContainer,
-    outline = md_theme_light_outline,
-    background = md_theme_light_background,
-    onBackground = md_theme_light_onBackground,
-    surface = md_theme_light_surface,
-    onSurface = md_theme_light_onSurface,
-    surfaceVariant = md_theme_light_surfaceVariant,
-    onSurfaceVariant = md_theme_light_onSurfaceVariant,
-    inverseSurface = md_theme_light_inverseSurface,
-    inverseOnSurface = md_theme_light_inverseOnSurface,
-    inversePrimary = md_theme_light_inversePrimary,
-    surfaceTint = md_theme_light_surfaceTint,
-    outlineVariant = md_theme_light_outlineVariant,
-    scrim = md_theme_light_scrim,
+    primary = Color(0xFF14532D),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFDDEFE3),
+    onPrimaryContainer = Color(0xFF0B2E1A),
+    inversePrimary = Color(0xFF7DD3A1),
+    secondary = Color(0xFF525252),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFEDEDEE),
+    onSecondaryContainer = Color(0xFF171717),
+    tertiary = Color(0xFF14532D),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFDDEFE3),
+    onTertiaryContainer = Color(0xFF0B2E1A),
+    error = Color(0xFFDC2626),
+    onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFFDECEC),
+    onErrorContainer = Color(0xFF7F1D1D),
+    background = Color(0xFFFAFAFA),
+    onBackground = Color(0xFF171717),
+    surface = Color(0xFFFAFAFA),
+    onSurface = Color(0xFF171717),
+    surfaceVariant = Color(0xFFF1F1F2),
+    onSurfaceVariant = Color(0xFF525252),
+    surfaceTint = Color(0x00000000),
+    inverseSurface = Color(0xFF232325),
+    inverseOnSurface = Color(0xFFEDEDED),
+    outline = Color(0xFF737373),
+    outlineVariant = Color(0xFFE6E6E7),
+    scrim = Color(0xFF000000),
+    surfaceBright = Color(0xFFFFFFFF),
+    surfaceDim = Color(0xFFEDEDEE),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFFFFFFF),
+    surfaceContainer = Color(0xFFF4F4F5),
+    surfaceContainerHigh = Color(0xFFEFEFF0),
+    surfaceContainerHighest = Color(0xFFE8E8E9),
 ).withReadableInk()
 
-/** Also read by the home-screen widgets' Glance theme (PennyWiseWidgetTheme in :app). */
 val DarkColorScheme = darkColorScheme(
-    primary = md_theme_dark_primary,
-    onPrimary = md_theme_dark_onPrimary,
-    primaryContainer = md_theme_dark_primaryContainer,
-    onPrimaryContainer = md_theme_dark_onPrimaryContainer,
-    secondary = md_theme_dark_secondary,
-    onSecondary = md_theme_dark_onSecondary,
-    secondaryContainer = md_theme_dark_secondaryContainer,
-    onSecondaryContainer = md_theme_dark_onSecondaryContainer,
-    tertiary = md_theme_dark_tertiary,
-    onTertiary = md_theme_dark_onTertiary,
-    tertiaryContainer = md_theme_dark_tertiaryContainer,
-    onTertiaryContainer = md_theme_dark_onTertiaryContainer,
-    error = md_theme_dark_error,
-    onError = md_theme_dark_onError,
-    errorContainer = md_theme_dark_errorContainer,
-    onErrorContainer = md_theme_dark_onErrorContainer,
-    outline = md_theme_dark_outline,
-    background = md_theme_dark_background,
-    onBackground = md_theme_dark_onBackground,
-    surface = md_theme_dark_surface,
-    onSurface = md_theme_dark_onSurface,
-    surfaceVariant = md_theme_dark_surfaceVariant,
-    onSurfaceVariant = md_theme_dark_onSurfaceVariant,
-    inverseSurface = md_theme_dark_inverseSurface,
-    inverseOnSurface = md_theme_dark_inverseOnSurface,
-    inversePrimary = md_theme_dark_inversePrimary,
-    surfaceTint = md_theme_dark_surfaceTint,
-    outlineVariant = md_theme_dark_outlineVariant,
-    scrim = md_theme_dark_scrim,
+    primary = Color(0xFF7DD3A1),
+    onPrimary = Color(0xFF0B2E1A),
+    primaryContainer = Color(0xFF1C3A29),
+    onPrimaryContainer = Color(0xFFCDEEDB),
+    inversePrimary = Color(0xFF14532D),
+    secondary = Color(0xFFA1A1A6),
+    onSecondary = Color(0xFF141415),
+    secondaryContainer = Color(0xFF2A2A2D),
+    onSecondaryContainer = Color(0xFFEDEDED),
+    tertiary = Color(0xFF7DD3A1),
+    onTertiary = Color(0xFF0B2E1A),
+    tertiaryContainer = Color(0xFF1C3A29),
+    onTertiaryContainer = Color(0xFFCDEEDB),
+    error = Color(0xFFE5484D),
+    onError = Color(0xFF1A0607),
+    errorContainer = Color(0xFF3B1517),
+    onErrorContainer = Color(0xFFFFD6D7),
+    background = Color(0xFF141415),
+    onBackground = Color(0xFFEDEDED),
+    surface = Color(0xFF141415),
+    onSurface = Color(0xFFEDEDED),
+    surfaceVariant = Color(0xFF232325),
+    onSurfaceVariant = Color(0xFFA1A1A6),
+    surfaceTint = Color(0x00000000),
+    inverseSurface = Color(0xFFEDEDED),
+    inverseOnSurface = Color(0xFF171717),
+    outline = Color(0xFF85858B),
+    outlineVariant = Color(0xFF2B2B2E),
+    scrim = Color(0xFF000000),
+    surfaceBright = Color(0xFF2A2A2C),
+    surfaceDim = Color(0xFF0F0F10),
+    surfaceContainerLowest = Color(0xFF0F0F10),
+    surfaceContainerLow = Color(0xFF19191B),
+    surfaceContainer = Color(0xFF1C1C1E),
+    surfaceContainerHigh = Color(0xFF232325),
+    surfaceContainerHighest = Color(0xFF2A2A2C),
 ).withReadableInk()
 
 /**
@@ -173,24 +190,8 @@ fun pennyWiseColorScheme(
     accentColor: AccentColor = AccentColor.SURFACE,
     isAmoledMode: Boolean = false,
 ): ColorScheme {
-    val palette = themeStyle.palette()
-    val colorScheme = when {
-        palette != null -> if (darkTheme) palette.darkScheme else palette.lightScheme
-        themeStyle == ThemeStyle.DYNAMIC && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        themeStyle == ThemeStyle.BRANDED -> {
-            if (darkTheme) getCustomDarkColorScheme(accentColor) else getCustomLightColorScheme(accentColor)
-        }
-        // Fallback for older Android without dynamic color support
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
+    // Ledger has one look: the stored theme style, accent and wallpaper colour are ignored.
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
     return if (darkTheme && isAmoledMode) colorScheme.withAmoledSurfaces() else colorScheme
 }
 
@@ -282,14 +283,14 @@ fun PennyWiseTheme(
     val typography = remember(appFont, latinScript, darkTheme) { typographyFor(appFont, latinScript, darkTheme) }
 
     CompositionLocalProvider(
-        LocalBlurEffects provides blurEffects,
+        LocalBlurEffects provides false,
         LocalRedSpending provides redSpending,
         LocalGoogleSansFlexActive provides (latinScript && appFont == AppFont.GOOGLE_SANS_FLEX),
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
-            // Springy, overshooting spatial motion for every M3 component.
-            motionScheme = MotionScheme.expressive(),
+            // Quiet, non-overshooting motion: a ledger, not a toy.
+            motionScheme = MotionScheme.standard(),
             typography = typography,
             shapes = Shapes,
             content = content

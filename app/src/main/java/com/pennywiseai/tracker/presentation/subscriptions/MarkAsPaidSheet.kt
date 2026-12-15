@@ -182,7 +182,7 @@ fun MarkAsPaidSheet(
             Text(
                 text = CurrencyFormatter.formatCurrency(subscription.amount, subscription.currency),
                 style = PennyWiseText.amountHeadline,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 color = amountColor,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center,

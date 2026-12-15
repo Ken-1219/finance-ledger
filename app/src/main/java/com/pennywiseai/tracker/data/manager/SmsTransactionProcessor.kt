@@ -75,7 +75,8 @@ class SmsTransactionProcessor @Inject constructor(
     private val transactionWidgets: TransactionWidgets,
     private val scanPreferences: ScanPreferences,
     private val transactionEvents: TransactionEvents,
-    private val smsTransferLinker: SmsTransferLinker
+    private val smsTransferLinker: SmsTransferLinker,
+    private val ownTransferMatcher: OwnTransferMatcher
 ) {
     private val bankAccountMerges = BankAccountMergeStore(appContext)
     companion object {
@@ -129,7 +130,9 @@ class SmsTransactionProcessor @Inject constructor(
             }
 
             // Parse the SMS
+            // A card bill payment is a transfer between own accounts, whatever the bank typed it as.
             val parsedTransaction = parsers.firstNotNullOfOrNull { it.parse(body, sender, timestamp) }
+                ?.let(com.pennywiseai.parser.core.CardBillPayment::settle)
             if (parsedTransaction == null) {
                 return ProcessingResult(false, reason = "Could not parse transaction from SMS")
             }
@@ -372,6 +375,13 @@ class SmsTransactionProcessor @Inject constructor(
                 } catch (e: Exception) {
                     if (e is CancellationException) throw e
                     Log.w(TAG, "Transfer link failed for $rowId: ${e.message}")
+                }
+                // Money moved between two of the user's own accounts at different banks: one transfer.
+                try {
+                    ownTransferMatcher.matchAround(listOf(rowId))
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    Log.w(TAG, "Own-transfer match failed for $rowId: ${e.message}")
                 }
 
                 // Trigger widget refresh for the transaction-derived widgets

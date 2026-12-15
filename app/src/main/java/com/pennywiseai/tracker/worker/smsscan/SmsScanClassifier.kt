@@ -128,6 +128,7 @@ internal class SmsScanClassifier(
 
         // Shared senders (M-Pesa KE/TZ/MZ): first candidate whose content parses.
         val parsed = parsers.firstNotNullOfOrNull { it.parse(sms.body, sms.sender, sms.timestamp) }
+            ?.let(com.pennywiseai.parser.core.CardBillPayment::settle)
             ?: return if (keptForTaughtSender(sms)) ParseResult.StoreUnrecognized(sms) else ParseResult.Discard(sms)
 
         return ParseResult.Transaction(sms, parsed)

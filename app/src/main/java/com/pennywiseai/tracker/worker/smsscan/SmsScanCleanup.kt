@@ -5,7 +5,6 @@ import com.pennywiseai.tracker.data.database.PennyWiseDatabase
 import com.pennywiseai.tracker.data.database.withTransaction
 import com.pennywiseai.tracker.data.manager.TransactionDeduplication
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
-import com.pennywiseai.tracker.data.repository.LlmRepository
 import com.pennywiseai.tracker.data.repository.TransactionRepository
 import com.pennywiseai.tracker.data.repository.UnrecognizedSmsRepository
 import com.pennywiseai.tracker.domain.repository.RuleRepository
@@ -18,13 +17,12 @@ private const val TAG = "OptimizedSmsReaderWorker"
 // Matches SBIBankParser.getBankName() and the literal in TransactionDeduplication.
 private const val GPAY_PARTNER_BANK = "State Bank of India"
 
-/** What a finished scan tidies up: stale unrecognized rows, duplicates left by earlier scans, the AI prompt. */
+/** What a finished scan tidies up: stale unrecognized rows, duplicates left by earlier scans. */
 internal class SmsScanCleanup(
     private val unrecognizedSmsRepository: UnrecognizedSmsRepository,
     private val transactionRepository: TransactionRepository,
     private val accountBalanceRepository: AccountBalanceRepository,
     private val ruleRepository: RuleRepository,
-    private val llmRepository: LlmRepository,
     private val database: PennyWiseDatabase,
 ) {
     suspend fun run(savedAny: Boolean) {
@@ -44,12 +42,6 @@ internal class SmsScanCleanup(
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             Log.e(TAG, "GPay duplicate cleanup error: ${e.message}")
-        }
-        if (savedAny) {
-            try { llmRepository.updateSystemPrompt() } catch (e: Exception) {
-                if (e is CancellationException) throw e
-                Log.e(TAG, "Prompt update error: ${e.message}")
-            }
         }
     }
 

@@ -497,8 +497,8 @@ open class UserPreferencesRepository internal constructor(
                 blurEffectsEnabled = preferences[PreferencesKeys.BLUR_EFFECTS_ENABLED] ?: true,
                 redSpending = preferences[PreferencesKeys.RED_SPENDING] ?: true,
                 navBarStyle = preferences[PreferencesKeys.NAV_BAR_STYLE]?.let {
-                    try { NavBarStyle.valueOf(it) } catch (_: Exception) { NavBarStyle.FLOATING }
-                } ?: NavBarStyle.FLOATING,
+                    try { NavBarStyle.valueOf(it) } catch (_: Exception) { NavBarStyle.NORMAL }
+                } ?: NavBarStyle.NORMAL,
                 hiddenNavTabs = preferences[PreferencesKeys.HIDDEN_NAV_TABS] ?: emptySet(),
                 coverStyle = preferences[PreferencesKeys.COVER_STYLE]?.let {
                     try { CoverStyle.valueOf(it) } catch (_: Exception) { CoverStyle.AURORA }
@@ -2063,7 +2063,7 @@ data class UserPreferences(
     val displayCurrency: String = "INR",
     val blurEffectsEnabled: Boolean = true,
     val redSpending: Boolean = true,
-    val navBarStyle: NavBarStyle = NavBarStyle.FLOATING,
+    val navBarStyle: NavBarStyle = NavBarStyle.NORMAL,
     val hiddenNavTabs: Set<String> = emptySet(),
     val coverStyle: CoverStyle = CoverStyle.AURORA,
     val userName: String = DEFAULT_USER_NAME,

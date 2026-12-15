@@ -14,14 +14,11 @@
     <!-- Telephony hardware feature (optional for ChromeOS compatibility) -->
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
-    <!-- Internet permission for downloading AI model -->
-    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- No INTERNET permission: Ledger cannot open a network connection. Libraries that
+         declare it in their own manifests are stripped below. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 
-    <!-- AI access: a user-started, timed session that keeps a line open to the relay (ADR 0002) -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
-    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Biometric permission for app lock feature -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
@@ -156,22 +153,6 @@
 
         <!-- Quick Settings tile: swipe down -> tap -> Add Transaction -->
         <service
-            android:name=".aiaccess.AiSessionService"
-            android:exported="false"
-            android:foregroundServiceType="connectedDevice" />
-
-        <service
-            android:name=".aiaccess.AiSessionTileService"
-            android:exported="true"
-            android:icon="@drawable/ic_ai_session"
-            android:label="@string/ai_session_tile"
-            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
-            <intent-filter>
-                <action android:name="android.service.quicksettings.action.QS_TILE" />
-            </intent-filter>
-        </service>
-
-        <service
             android:name=".tile.QuickAddTileService"
             android:exported="true"
             android:icon="@drawable/ic_quick_add"
@@ -234,159 +215,6 @@
         <receiver
             android:name=".receiver.TripNudgeActionReceiver"
             android:exported="false" />
-
-        <!-- Notification listener for bank app notifications -->
-        <service
-            android:name=".receiver.BankNotificationListenerService"
-            android:exported="false"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
-        </service>
-
-        <!-- Budget Widget -->
-        <receiver
-            android:name=".widget.BudgetWidgetReceiver"
-            android:exported="true"
-            android:label="@string/widget_name_budget">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/budget_widget_info" />
-        </receiver>
-
-        <receiver
-            android:name=".widget.CategoryPieWidgetReceiver"
-            android:exported="true"
-            android:label="@string/widget_name_category_pie">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/category_pie_widget_info" />
-        </receiver>
-
-        <!-- Recent Transactions Widget -->
-        <receiver
-            android:name=".widget.RecentTransactionsWidgetReceiver"
-            android:exported="true"
-            android:label="@string/widget_name_recent">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/recent_transactions_widget_info" />
-        </receiver>
-
-        <!-- Spending summary: today + this month + quick add, one row -->
-        <receiver
-            android:name=".widget.SpendingSummaryWidgetReceiver"
-            android:exported="true"
-            android:label="@string/widget_name_summary">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/spending_summary_widget_info" />
-        </receiver>
-
-        <!-- Goal widgets (#914): one chosen goal (2x2) and up to three goals (4x2) -->
-        <receiver
-            android:name=".widget.GoalWidgetReceiver"
-            android:exported="true"
-            android:label="@string/widget_name_goal">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/goal_widget_info" />
-        </receiver>
-
-        <receiver
-            android:name=".widget.GoalsListWidgetReceiver"
-            android:exported="true"
-            android:label="@string/widget_name_goals">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/goals_list_widget_info" />
-        </receiver>
-
-        <!-- Challenge widget: the running Plan challenge's days -->
-        <receiver
-            android:name=".widget.ChallengeWidgetReceiver"
-            android:exported="true"
-            android:label="@string/widget_name_challenge">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/challenge_widget_info" />
-        </receiver>
-
-        <!-- Next bills: the next three payments due -->
-        <receiver
-            android:name=".widget.NextBillsWidgetReceiver"
-            android:exported="true"
-            android:label="@string/widget_name_next_bills">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/next_bills_widget_info" />
-        </receiver>
-
-        <!-- Picks the goal a 2x2 goal widget shows; the launcher opens it on add. -->
-        <activity
-            android:name=".widget.GoalWidgetConfigActivity"
-            android:exported="true"
-            android:excludeFromRecents="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
-            </intent-filter>
-        </activity>
-
-        <!-- Tracking check-up: is SMS tracking healthy, and when did it last read one -->
-        <receiver
-            android:name=".widget.TrackingCheckupWidgetReceiver"
-            android:exported="true"
-            android:label="@string/widget_name_tracking">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/tracking_checkup_widget_info" />
-        </receiver>
-
-        <!-- Stores the goal of a goal widget pinned from a goal's screen; the launcher calls it back. -->
-        <receiver
-            android:name=".widget.GoalWidgetPinnedReceiver"
-            android:exported="false" />
-
-        <!-- Add Transaction Quick Widget -->
-        <receiver
-            android:name=".widget.AddTransactionWidgetReceiver"
-            android:exported="true"
-            android:label="@string/widget_name_add_transaction">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/add_transaction_widget_info" />
-        </receiver>
     </application>
 
 </manifest>

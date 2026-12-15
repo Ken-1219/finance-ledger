@@ -63,7 +63,6 @@ class BackupExportSessionTest {
         encryptedFile = File.createTempFile("encrypted", ".pennywisebackup").apply { writeText("encrypted") }
         viewModel = SettingsViewModel(
             context = context,
-            modelRepository = mockk(relaxed = true),
             userPreferencesRepository = preferences,
             transactionRepository = mockk(relaxed = true),
             deleteAllTransactionsUseCase = mockk(relaxed = true),
@@ -76,7 +75,6 @@ class BackupExportSessionTest {
             folderBackupPassphrase = mockk(relaxed = true),
             scheduledFolderBackupScheduler = mockk(relaxed = true),
             contactsResolver = mockk(relaxed = true),
-            modelDownloader = mockk(relaxed = true),
             moneyAlertChecker = mockk(relaxed = true),
             budgetGroupRepository = mockk(relaxed = true),
             currencyConversionService = mockk(relaxed = true),

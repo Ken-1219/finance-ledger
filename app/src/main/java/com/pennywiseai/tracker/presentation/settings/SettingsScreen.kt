@@ -98,7 +98,8 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    onNavigateBack: () -> Unit,
+    /** Null as a tab's own screen: no back arrow. */
+    onNavigateBack: (() -> Unit)?,
     onNavigate: (NavKey) -> Unit,
     modifier: Modifier = Modifier,
     settingsViewModel: SettingsViewModel = hiltViewModel(),
@@ -160,7 +161,7 @@ fun SettingsScreen(
                         }
                     }
                 },
-                navigationIcon = { SettingsNavigationContent(if (searching) closeSearch else onNavigateBack) },
+                navigationIcon = settingsBackIcon(if (searching) closeSearch else onNavigateBack) ?: {},
                 actions = {
                     // Same filled circle and edge inset as the back button.
                     val barIconInset = Modifier.padding(end = Spacing.md)
@@ -226,35 +227,6 @@ fun SettingsScreen(
 
             // What people came to Settings for most, one tap away instead of a page deep.
             SettingsShortcutTiles(state = hub, onNavigate = navigate)
-
-            // Its own block, high on the page: the highest-discoverability slot.
-            SettingsGroup {
-                if (isFdroidBuild) {
-                    SettingsNavItem(
-                        icon = Icons.Default.Favorite,
-                        title = stringResource(R.string.support_title),
-                        accent = true,
-                        subtitle = stringResource(R.string.support_subtitle),
-                        onClick = { showSupportDialog = true },
-                        position = ListItemPosition.Single,
-                    )
-                } else {
-                    // Paid users see "Active" so the row reads as status; free users
-                    // see "Upgrade" so it reads as a call to action.
-                    SettingsNavItem(
-                        icon = Icons.Default.WorkspacePremium,
-                        title = if (isProEntitled) stringResource(R.string.settings_pro_title_active) else stringResource(R.string.settings_pro_title_upgrade),
-                        accent = true,
-                        subtitle = if (isProEntitled) {
-                            stringResource(R.string.settings_pro_subtitle_active)
-                        } else {
-                            stringResource(R.string.settings_pro_subtitle_upgrade)
-                        },
-                        onClick = { showUpgradeSheet = true },
-                        position = ListItemPosition.Single,
-                    )
-                }
-            }
 
             fun open(section: SettingsSection) = navigate(SettingsPage(section))
 
@@ -346,18 +318,11 @@ fun SettingsScreen(
             SettingsGroupHeader(stringResource(R.string.settings_hub_advanced))
             SettingsGroup {
                 HubRow(
-                    icon = Icons.Default.AutoAwesome,
-                    title = stringResource(R.string.settings_ai_section),
-                    subtitle = stringResource(R.string.settings_ai_summary),
-                    onClick = { open(SettingsSection.AI) },
-                    position = ListItemPosition.Top,
-                )
-                HubRow(
                     icon = Icons.Default.Code,
                     title = stringResource(R.string.settings_developer_section),
                     subtitle = stringResource(R.string.settings_developer_summary),
                     onClick = { open(SettingsSection.DEVELOPER) },
-                    position = ListItemPosition.Bottom,
+                    position = ListItemPosition.Single,
                 )
             }
 
@@ -368,52 +333,7 @@ fun SettingsScreen(
                     title = stringResource(R.string.settings_help_faq_title),
                     subtitle = stringResource(R.string.settings_help_faq_subtitle),
                     onClick = { navigate(Faq) },
-                    position = ListItemPosition.Top,
-                )
-                HubRow(
-                    icon = Icons.AutoMirrored.Filled.MenuBook,
-                    title = stringResource(R.string.settings_user_guide_title),
-                    subtitle = stringResource(R.string.settings_user_guide_subtitle),
-                    onClick = {
-                        openLink(Constants.Links.USER_GUIDE_URL)
-                    },
-                    position = ListItemPosition.Middle,
-                    trailingIcon = Icons.AutoMirrored.Filled.OpenInNew,
-                )
-                HubRow(
-                    icon = Icons.Default.BugReport,
-                    title = stringResource(R.string.settings_report_issue_title),
-                    subtitle = stringResource(R.string.settings_report_issue_subtitle),
-                    onClick = {
-                        openLink("https://github.com/sarim2000/pennywiseai-tracker/issues/new/choose")
-                    },
-                    position = ListItemPosition.Middle,
-                    trailingIcon = Icons.AutoMirrored.Filled.OpenInNew,
-                )
-                // Moved here from Home's overflow sheet.
-                HubRow(
-                    icon = Icons.Default.Forum,
-                    title = stringResource(R.string.home_menu_discord),
-                    subtitle = stringResource(R.string.settings_help_community_subtitle),
-                    onClick = {
-                        openLink(Constants.Links.DISCORD_URL)
-                    },
-                    position = ListItemPosition.Middle,
-                    trailingIcon = Icons.AutoMirrored.Filled.OpenInNew,
-                )
-                HubRow(
-                    icon = Icons.Default.Star,
-                    title = stringResource(R.string.home_menu_rate),
-                    subtitle = stringResource(R.string.settings_help_rate_subtitle),
-                    onClick = {
-                        try {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${context.packageName}")))
-                        } catch (_: android.content.ActivityNotFoundException) {
-                            openLink("https://play.google.com/store/apps/details?id=${context.packageName}")
-                        }
-                    },
-                    position = ListItemPosition.Bottom,
-                    trailingIcon = Icons.AutoMirrored.Filled.OpenInNew,
+                    position = ListItemPosition.Single,
                 )
             }
 
@@ -506,7 +426,7 @@ private fun SettingsProfileHeader(state: SettingsHubState, onEdit: () -> Unit, m
                 imageUri = state.imageUri,
                 backgroundColor = state.backgroundColor,
                 size = Dimensions.Icon.extraLarge,
-                shape = MaterialShapes.Cookie9Sided.toShape(),
+                shape = MaterialShapes.Circle.toShape(),
                 initialsStyle = MaterialTheme.typography.headlineLargeEmphasized,
             )
             Surface(
@@ -588,35 +508,35 @@ private fun SettingsShortcutTiles(state: SettingsHubState, onNavigate: (NavKey) 
             title = stringResource(R.string.manage_accounts_title),
             subtitle = state.accountCount?.let { pluralStringResource(R.plurals.settings_tile_accounts_count, it, it) },
             icon = Icons.Default.AccountBalance,
-            badge = MaterialShapes.Cookie9Sided.toShape(),
-            container = colors.primaryContainer,
-            content = colors.onPrimaryContainer,
+            badge = MaterialShapes.Circle.toShape(),
+            container = colors.surfaceContainerLow,
+            content = colors.onSurface,
             target = ManageAccounts,
         ),
         ShortcutTile(
             title = stringResource(R.string.rules_title),
             subtitle = state.activeRuleCount?.let { pluralStringResource(R.plurals.settings_tile_rules_count, it, it) },
             icon = Icons.AutoMirrored.Filled.Rule,
-            badge = MaterialShapes.Clover4Leaf.toShape(),
-            container = colors.tertiaryContainer,
-            content = colors.onTertiaryContainer,
+            badge = MaterialShapes.Circle.toShape(),
+            container = colors.surfaceContainerLow,
+            content = colors.onSurface,
             target = Rules(),
         ),
         ShortcutTile(
             title = stringResource(R.string.categories_title),
             subtitle = state.categoryCount?.let { pluralStringResource(R.plurals.settings_tile_categories_count, it, it) },
             icon = Icons.Default.Category,
-            badge = MaterialShapes.Sunny.toShape(),
-            container = colors.secondaryContainer,
-            content = colors.onSecondaryContainer,
+            badge = MaterialShapes.Circle.toShape(),
+            container = colors.surfaceContainerLow,
+            content = colors.onSurface,
             target = Categories,
         ),
         ShortcutTile(
             title = stringResource(R.string.import_statement_title),
             subtitle = stringResource(R.string.settings_tile_import_subtitle),
             icon = Icons.Default.UploadFile,
-            badge = MaterialShapes.Flower.toShape(),
-            container = colors.surfaceContainerHighest,
+            badge = MaterialShapes.Circle.toShape(),
+            container = colors.surfaceContainerLow,
             content = colors.onSurface,
             target = ImportStatement,
         ),
@@ -968,6 +888,10 @@ internal fun SettingsChoiceSheet(
         }
     }
 }
+
+/** The back button, or none for Settings as a tab's own screen. */
+private fun settingsBackIcon(back: (() -> Unit)?): (@Composable () -> Unit)? =
+    if (back == null) null else { { SettingsNavigationContent(back) } }
 
 @Composable
 private fun SettingsNavigationContent(onNavigateBack: () -> Unit) {

@@ -170,7 +170,8 @@ fun BalanceCard(
     val fill = remember(outer) { outer.primaryContainer.clickableFillFor(outer.onPrimaryContainer) }
     val cardScheme = remember(outer, fill) { outer.onColoredFill(fill, outer.onPrimaryContainer) }
     MaterialTheme(colorScheme = cardScheme) {
-        var isExpanded by rememberSaveable { mutableStateOf(false) }
+        // Open by default: the month's money in, out and saved is the point of Home.
+        var isExpanded by rememberSaveable { mutableStateOf(true) }
         val view = LocalView.current
         val chevronRotation by animateFloatAsState(
             targetValue = if (isExpanded) 180f else 0f,
@@ -666,7 +667,7 @@ private fun MonthDetails(
                     text = stringResource(R.string.balance_card_total),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.SemiBold
                 )
                 Text(
                     text = if (isBalanceHidden) {
@@ -675,7 +676,7 @@ private fun MonthDetails(
                         "${CurrencyFormatter.formatCurrency(totalBalance, currency)}${if (isApproximate) "*" else ""}"
                     },
                     style = MaterialTheme.typography.titleSmall.money(),
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }

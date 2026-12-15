@@ -104,7 +104,7 @@ private const val GRAVITY = 1.6f
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun confettiShapes(): List<Path> =
-    listOf(MaterialShapes.Cookie4Sided, MaterialShapes.Sunny, MaterialShapes.SoftBurst, MaterialShapes.Pill).map { it.toPath() }
+    listOf(MaterialShapes.Circle, MaterialShapes.Circle, MaterialShapes.Circle, MaterialShapes.Pill).map { it.toPath() }
 
 private class Piece(
     /** Radians; up and outward (screen y grows down). */

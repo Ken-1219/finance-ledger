@@ -75,7 +75,7 @@ class TransactionEventsTest {
             .toSet()
         // The Developer mode playground announces too, to play the reactions; it saves nothing.
         assertEquals(
-            setOf("SmsTransactionProcessor", "AddTransactionUseCase", "ChatViewModel", "MascotPlaygroundScreen"),
+            setOf("SmsTransactionProcessor", "AddTransactionUseCase", "MascotPlaygroundScreen"),
             announcers,
         )
     }
@@ -87,9 +87,6 @@ class TransactionEventsTest {
         val holder = Regex(""":\s*(?:[\w.]+\.)?AddTransactionUseCase\b""")
         val files = Konsist.scopeFromProduction(moduleName = "app").files
         val holders = files.filter { holder.containsMatchIn(it.text) }.map { it.name }.toSet()
-        assertEquals(setOf("AddViewModel", "QuickAddViewModel", "ChatViewModel"), holders)
-        // The chat card goes through executeAll, which announces nothing; its caller does.
-        val chat = files.single { it.name == "ChatViewModel" }.text
-        assertTrue(Regex("""addTransactionUseCase\.execute(Transfer)?\(""").find(chat) == null)
+        assertEquals(setOf("AddViewModel", "QuickAddViewModel"), holders)
     }
 }

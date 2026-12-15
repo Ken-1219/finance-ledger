@@ -59,7 +59,7 @@ class FolderBackupWriterTest {
     fun `only the newest two older backups are kept, and nothing else in the folder is touched`() {
         val others = mapOf(
             "notes.txt" to "mine",
-            "PennyWise_Backup_2026_12_01_020000.pennywisebackup" to "manual export",
+            "Ledger_Backup_2026_12_01_020000.pennywisebackup" to "manual export",
             "${older(T0 - 5_000)} (1)" to "suffixed copy"
         )
         others.forEach { (name, content) -> tree.put(name, content) }
@@ -124,7 +124,7 @@ class FolderBackupWriterTest {
         Locale.setDefault(Locale.forLanguageTag("ar-EG"))
         try {
             assertEquals(
-                "PennyWise_Backup_auto_20261130-020304.pennywisebackup",
+                "Ledger_Backup_auto_20261130-020304.pennywisebackup",
                 ScheduledFolderBackupConstants.olderBackupName(1_796_004_184_000, ZoneOffset.UTC)
             )
         } finally {
@@ -135,12 +135,12 @@ class FolderBackupWriterTest {
     @Test
     fun `only this feature's surplus older backups are picked for deletion`() {
         val names = listOf(
-            "PennyWise_Backup_auto_20261210-020000.pennywisebackup",
-            "PennyWise_Backup_auto_20261213-020000.pennywisebackup",
-            "PennyWise_Backup_auto_20261211-020000.pennywisebackup",
-            "PennyWise_Backup_auto_20261212-020000.pennywisebackup",
-            "PennyWise_Backup_auto_20261209-020000.pennywisebackup (1)",
-            "PennyWise_Backup_2026_12_01_020000.pennywisebackup",
+            "Ledger_Backup_auto_20261210-020000.pennywisebackup",
+            "Ledger_Backup_auto_20261213-020000.pennywisebackup",
+            "Ledger_Backup_auto_20261211-020000.pennywisebackup",
+            "Ledger_Backup_auto_20261212-020000.pennywisebackup",
+            "Ledger_Backup_auto_20261209-020000.pennywisebackup (1)",
+            "Ledger_Backup_2026_12_01_020000.pennywisebackup",
             final,
             tmp,
             "notes.txt"
@@ -148,8 +148,8 @@ class FolderBackupWriterTest {
 
         assertEquals(
             listOf(
-                "PennyWise_Backup_auto_20261211-020000.pennywisebackup",
-                "PennyWise_Backup_auto_20261210-020000.pennywisebackup"
+                "Ledger_Backup_auto_20261211-020000.pennywisebackup",
+                "Ledger_Backup_auto_20261210-020000.pennywisebackup"
             ),
             ScheduledFolderBackupConstants.olderBackupsToDelete(names)
         )

@@ -145,7 +145,7 @@ fun UnrecognizedSmsScreen(
                                 Text(
                                     text = stringResource(R.string.unrecognized_header_title),
                                     style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.SemiBold
                                 )
                             }
 
@@ -227,7 +227,7 @@ fun UnrecognizedSmsScreen(
                         Text(
                             text = stringResource(R.string.teach_auto_add_offer, sender.name),
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.SemiBold
                         )
                         Text(
                             text = stringResource(R.string.teach_auto_add_offer_support),
@@ -273,9 +273,6 @@ fun UnrecognizedSmsScreen(
                             },
                             formatChanged = message.id in formatChanged,
                             onTeach = { viewModel.teachWaiting(message) },
-                            onReport = {
-                                viewModel.reportMessage(message)
-                            },
                             onDelete = {
                                 selectedMessage = message
                                 showDeleteConfirmation = true
@@ -367,7 +364,6 @@ private fun UnrecognizedSmsItem(
     onAddSuggestion: (ParsedTransaction) -> Unit,
     formatChanged: Boolean,
     onTeach: () -> Unit,
-    onReport: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -445,16 +441,6 @@ private fun UnrecognizedSmsItem(
                         contentDescription = stringResource(R.string.unrecognized_delete),
                         modifier = Modifier.size(Dimensions.Icon.inline)
                     )
-                }
-
-                if (!message.reported) {
-                    IconButton(onClick = onReport, shapes = IconButtonDefaults.shapes()) {
-                        Icon(
-                            Icons.Default.BugReport,
-                            contentDescription = stringResource(R.string.unrecognized_report),
-                            modifier = Modifier.size(Dimensions.Icon.inline)
-                        )
-                    }
                 }
 
                 Spacer(modifier = Modifier.weight(1f))

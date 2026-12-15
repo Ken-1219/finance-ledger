@@ -21,7 +21,7 @@ class BackupDeletedRecordsTest {
         coEvery { getAnyBySmsBetween(any(), any(), any(), any()) } returns null
     }
     private val database = mockk<PennyWiseDatabase> { every { transactionDao() } returns dao }
-    private val importer = BackupImporter(mockk(relaxed = true), database, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true))
+    private val importer = BackupImporter(mockk(relaxed = true), database, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true))
 
     private val deleted = TransactionEntity(id = 12, amount = BigDecimal("250.00"), merchantName = "Example store",
         category = "Shopping", transactionType = TransactionType.EXPENSE,

@@ -50,7 +50,6 @@ class BudgetConversionPromptTest {
         coEvery { conversion.getExchangeRate("JOD", "INR", any()) } coAnswers { rate.await() }
         viewModel = SettingsViewModel(
             context = mockk(relaxed = true),
-            modelRepository = mockk(relaxed = true),
             userPreferencesRepository = preferences,
             transactionRepository = mockk(relaxed = true),
             deleteAllTransactionsUseCase = mockk(relaxed = true),
@@ -63,7 +62,6 @@ class BudgetConversionPromptTest {
             folderBackupPassphrase = mockk(relaxed = true),
             scheduledFolderBackupScheduler = mockk(relaxed = true),
             contactsResolver = mockk(relaxed = true),
-            modelDownloader = mockk(relaxed = true),
             moneyAlertChecker = mockk(relaxed = true),
             budgetGroupRepository = budgets,
             currencyConversionService = conversion,

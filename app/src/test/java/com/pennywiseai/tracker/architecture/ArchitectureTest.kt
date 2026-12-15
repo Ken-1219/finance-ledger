@@ -64,7 +64,6 @@ class ArchitectureTest {
             "$APP.receiver",
             "$APP.widget",
             "$APP.tile",
-            "$APP.aiaccess",
         ),
         allowlist = emptyMap(),
     ).check()
@@ -208,7 +207,7 @@ class ArchitectureTest {
         const val APP = "com.pennywiseai.tracker"
 
         /** Android entry points. They may start a screen's Activity but not use its code. */
-        val ENTRY_POINTS = listOf("worker", "widget", "receiver", "tile", "aiaccess")
+        val ENTRY_POINTS = listOf("worker", "widget", "receiver", "tile")
 
         val ENTRY_POINT_ALLOWLIST = emptyMap<String, Set<String>>()
 

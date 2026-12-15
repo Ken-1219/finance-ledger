@@ -53,7 +53,7 @@ class BackStackOpsTest {
     fun `object keys are data objects so their content key survives process death`() {
         // NavEntry's default contentKey uses toString(); a plain object's includes an
         // identity hash that changes per process, orphaning the entry's saved state.
-        for (key in listOf<NavKey>(Home, Analytics, Chat, Settings, AppLock, OnBoarding)) {
+        for (key in listOf<NavKey>(Home, Analytics, Settings, AppLock, OnBoarding)) {
             assertFalse(key.toString(), key.toString().contains('@'))
         }
     }

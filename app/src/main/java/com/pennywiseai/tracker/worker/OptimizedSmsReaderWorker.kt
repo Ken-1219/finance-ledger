@@ -64,7 +64,6 @@ class OptimizedSmsReaderWorker @AssistedInject constructor(
     private val subscriptionRepository: SubscriptionRepository,
     private val accountBalanceRepository: AccountBalanceRepository,
     private val cardRepository: CardRepository,
-    private val llmRepository: LlmRepository,
     private val merchantMappingRepository: MerchantMappingRepository,
     private val userPreferencesRepository: ScanPreferences,
     private val unrecognizedSmsRepository: UnrecognizedSmsRepository,
@@ -75,6 +74,7 @@ class OptimizedSmsReaderWorker @AssistedInject constructor(
     private val tagRepository: TagRepository,
     private val generateIncomeAutopayUseCase: com.pennywiseai.tracker.domain.usecase.GenerateIncomeAutopayUseCase,
     private val smsTransferLinker: com.pennywiseai.tracker.data.manager.SmsTransferLinker,
+    private val ownTransferMatcher: com.pennywiseai.tracker.data.manager.OwnTransferMatcher,
     taughtTemplatesStore: com.pennywiseai.tracker.data.preferences.TaughtTemplatesStore
 ) : CoroutineWorker(appContext, workerParams) {
     private val bankAccountMerges = BankAccountMergeStore(appContext)
@@ -345,7 +345,6 @@ class OptimizedSmsReaderWorker @AssistedInject constructor(
                     transactionRepository = transactionRepository,
                     accountBalanceRepository = accountBalanceRepository,
                     ruleRepository = ruleRepository,
-                    llmRepository = llmRepository,
                     database = database,
                 ).run(savedAny = stats.saved.get() > 0)
                 // After the rebuilt accounts got their types back (a loan's leg is signed by
@@ -355,6 +354,9 @@ class OptimizedSmsReaderWorker @AssistedInject constructor(
                 // a failed message: the cursor stays and a whole-window scan stays owed, as for
                 // a failed save, so the next scan reads it again however old it is.
                 val unsettled = smsTransferLinker.settleAll(rowsToSettle, rebuildStartedAt)
+                // Pairs a debit and the credit it caused on another own account, on evidence only.
+                runCatching { ownTransferMatcher.matchAround(rowsToSettle) }
+                    .onFailure { if (it is CancellationException) throw it; Log.w(TAG, "Own-transfer match failed: ${it.message}") }
                 if (unsettled > 0) {
                     stats.failed.addAndGet(unsettled)
                     Log.w(TAG, "$unsettled transfer links failed: the next scan settles them again")

@@ -291,23 +291,6 @@ class TransactionDraftTest {
     }
 
     @Test
-    fun `a doubtful row starts unticked, and nothing is dropped`() {
-        fun rows(text: String, vararg items: Map<String, Any?>) = TransactionDraft.reviewRows(turn(text, *items))
-        val merged = rows("coffee 120 and lunch 300", item(420), item(300))
-        assertEquals(listOf(ReviewRow.Check.AMOUNT_NOT_IN_MESSAGE, null), merged.map { it.check })
-        assertEquals(listOf(false, true), merged.map { it.selected })
-
-        val twice = rows("bought coffee twice today, 50 each", item(50), item(50))
-        assertEquals(listOf(null, ReviewRow.Check.REPEATED), twice.map { it.check })
-        // Two stated amounts make two honest rows, even with the same name.
-        assertEquals(listOf(null, null), rows("uber 180 and uber 180", item(180), item(180)).map { it.check })
-        // Same amount in opposite directions isn't a repeat.
-        assertEquals(listOf(null, null), rows("received 450, paid 450", item(450), item(450)).map { it.check })
-
-        assertEquals(TransactionDraft.MAX_ROWS, rows((1..12).joinToString(", ") { "item $it" }, *(1..12).map { item(it) }.toTypedArray()).size)
-    }
-
-    @Test
     fun `an add call in a broken wrapper is still read, a half-written one isn't`() {
         val broken = "<tool_call>\n{\"name\": \"add_transactions\", \"arguments\": {\"items\": [{\"amount\": 300, \"merchant\": \"sho]es\"}, {\"amount\": 150, \"merchant\": \"socks\"}]}};\n<tool_call>"
         val items = TransactionDraft.itemsInBrokenCall(broken)!!
@@ -327,25 +310,5 @@ class TransactionDraftTest {
         val args = mapOf("amount" to 500, "merchant" to "HDFC Bank 1234", "category" to "Salary", "type" to "INCOME")
         assertEquals("Salary", draft(args, "got 500 salary")!!.merchant)
         assertEquals("HDFC Bank 1234", draft(args, "paid HDFC Bank 1234 500")!!.merchant)
-    }
-
-    @Test
-    fun `a plan or someone else's spending starts unticked`() {
-        fun check(text: String) = TransactionDraft.reviewRows(turn(text, item(500))).single().check
-        listOf(
-            "I plan to spend 500 on shoes", "my brother spent 500 on coffee", "should I pay 500 for gym?",
-            "tomorrow I might spend 500 on lunch", "I'm going to pay 500 rent next week"
-        ).forEach { assertEquals(it, ReviewRow.Check.NOT_A_PAYMENT, check(it)) }
-        listOf("paid 500 for shoes", "my brother paid me 500", "spent 500 at the cafe yesterday", "paid 500 at Budget").forEach {
-            assertEquals(it, null, check(it))
-        }
-        fun checks(text: String, vararg items: Map<String, Any?>) = TransactionDraft.reviewRows(turn(text, *items)).map { it.check }
-        // Each row answers for itself, and one with no verb of its own follows the last.
-        assertEquals(listOf(null, ReviewRow.Check.NOT_A_PAYMENT), checks("paid 50 for lunch and will pay 100 for rent tomorrow", item(50), item(100)))
-        assertEquals(listOf(ReviewRow.Check.NOT_A_PAYMENT, ReviewRow.Check.NOT_A_PAYMENT), checks("my brother spent 200 on coffee and 400 on lunch", item(200), item(400)))
-        assertEquals(listOf(ReviewRow.Check.NOT_A_PAYMENT, null), checks("will pay 100 for rent, paid 50 for lunch", item(100), item(50)))
-        // In the message's order, whatever order the model wrote them in.
-        assertEquals(listOf(ReviewRow.Check.NOT_A_PAYMENT, ReviewRow.Check.NOT_A_PAYMENT), checks("my brother spent 200 on coffee and 400 on lunch", item(400), item(200)))
-        assertEquals(listOf(ReviewRow.Check.NOT_A_PAYMENT, ReviewRow.Check.NOT_A_PAYMENT), checks("I will pay 100 for rent and buy shoes for 200", item(100), item(200)))
     }
 }

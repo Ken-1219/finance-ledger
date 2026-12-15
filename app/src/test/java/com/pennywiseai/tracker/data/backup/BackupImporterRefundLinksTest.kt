@@ -16,7 +16,7 @@ import java.math.BigDecimal
 class BackupImporterRefundLinksTest {
     private val dao = mockk<RefundLinkDao>()
     private val database = mockk<PennyWiseDatabase> { every { refundLinkDao() } returns dao }
-    private val importer = BackupImporter(mockk(relaxed = true), database, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true))
+    private val importer = BackupImporter(mockk(relaxed = true), database, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true))
 
     private fun link(purchase: Long, refund: Long, amount: String) =
         RefundLinkEntity(purchaseId = purchase, refundId = refund, amount = BigDecimal(amount))

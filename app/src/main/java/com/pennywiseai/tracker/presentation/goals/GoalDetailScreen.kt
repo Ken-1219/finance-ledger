@@ -102,7 +102,6 @@ import com.pennywiseai.tracker.utils.AmountPrivacy
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.toUtcDate
 import com.pennywiseai.tracker.utils.toUtcMillis
-import com.pennywiseai.tracker.widget.WidgetPinning
 import java.math.BigDecimal
 import java.time.LocalDate
 
@@ -266,7 +265,6 @@ private fun GoalManagement(
 ) {
     var open by remember { mutableStateOf(false) }
     val context = LocalContext.current
-    val canPin = remember { WidgetPinning.isSupported(context) }
     val archived = progress.status == GoalStatus.ARCHIVED
     // Repeat fits a goal that has run its course: Reached, or Missed.
     val canRepeat = progress.status == GoalStatus.REACHED || progress.status == GoalStatus.MISSED
@@ -290,13 +288,6 @@ private fun GoalManagement(
                     )
                 }
                 // The widget shows only goals that aren't archived; an archived one would read "Goal removed".
-                if (canPin && !archived) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.widget_add_to_home_screen)) },
-                        leadingIcon = { Icon(Icons.Default.Widgets, contentDescription = null) },
-                        onClick = { open = false; WidgetPinning.pinGoalWidget(context, progress.goal.id) },
-                    )
-                }
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.goal_menu_delete), color = MaterialTheme.colorScheme.error) },
                     leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },

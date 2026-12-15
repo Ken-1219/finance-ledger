@@ -380,10 +380,10 @@ private const val RULE_BADGE_SHAPE_COUNT = 4
 
 @Composable
 private fun ruleBadgeShapes(): List<Shape> = listOf(
-    MaterialShapes.Cookie9Sided.toShape(),
-    MaterialShapes.Clover4Leaf.toShape(),
-    MaterialShapes.Sunny.toShape(),
-    MaterialShapes.SoftBurst.toShape(),
+    MaterialShapes.Circle.toShape(),
+    MaterialShapes.Circle.toShape(),
+    MaterialShapes.Circle.toShape(),
+    MaterialShapes.Circle.toShape(),
 )
 
 /** What the rule mainly does, as a glyph: its category's own icon when it sets one. */

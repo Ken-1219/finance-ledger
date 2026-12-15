@@ -163,16 +163,16 @@ private fun RowScope.Shortcut(
 private class ShortcutLook(val icon: ImageVector, val shape: RoundedPolygon, val container: Color, val content: Color)
 
 private fun HomeShortcut.look(c: ColorScheme): ShortcutLook = when (this) {
-    HomeShortcut.UNSORTED -> ShortcutLook(Icons.Rounded.Sell, MaterialShapes.Cookie9Sided, c.surfaceContainerHighest, c.onSurface)
-    HomeShortcut.SEARCH -> ShortcutLook(Icons.Rounded.Search, MaterialShapes.Cookie4Sided, c.primaryContainer, c.onPrimaryContainer)
-    HomeShortcut.BILLS -> ShortcutLook(Icons.AutoMirrored.Rounded.ReceiptLong, MaterialShapes.Sunny, c.tertiaryContainer, c.onTertiaryContainer)
-    HomeShortcut.CALENDAR -> ShortcutLook(Icons.Rounded.CalendarMonth, MaterialShapes.Cookie12Sided, c.secondaryContainer, c.onSecondaryContainer)
-    HomeShortcut.ACCOUNTS -> ShortcutLook(Icons.Rounded.AccountBalance, MaterialShapes.SoftBurst, c.secondaryContainer, c.onSecondaryContainer)
-    HomeShortcut.BUDGETS -> ShortcutLook(Icons.Rounded.DonutLarge, MaterialShapes.Clover4Leaf, c.primaryContainer, c.onPrimaryContainer)
-    HomeShortcut.GOALS -> ShortcutLook(Icons.Rounded.Flag, MaterialShapes.Flower, c.tertiaryContainer, c.onTertiaryContainer)
-    HomeShortcut.REVIEW -> ShortcutLook(Icons.Rounded.Insights, MaterialShapes.Gem, c.primaryContainer, c.onPrimaryContainer)
-    HomeShortcut.RECURRING -> ShortcutLook(Icons.Rounded.Repeat, MaterialShapes.Pentagon, c.secondaryContainer, c.onSecondaryContainer)
-    HomeShortcut.CHECKUP -> ShortcutLook(Icons.Rounded.MarkEmailRead, MaterialShapes.Clover8Leaf, c.surfaceContainerHighest, c.onSurface)
+    HomeShortcut.UNSORTED -> ShortcutLook(Icons.Rounded.Sell, MaterialShapes.Circle, c.surfaceContainerHighest, c.onSurface)
+    HomeShortcut.SEARCH -> ShortcutLook(Icons.Rounded.Search, MaterialShapes.Circle, c.primaryContainer, c.onPrimaryContainer)
+    HomeShortcut.BILLS -> ShortcutLook(Icons.AutoMirrored.Rounded.ReceiptLong, MaterialShapes.Circle, c.tertiaryContainer, c.onTertiaryContainer)
+    HomeShortcut.CALENDAR -> ShortcutLook(Icons.Rounded.CalendarMonth, MaterialShapes.Circle, c.secondaryContainer, c.onSecondaryContainer)
+    HomeShortcut.ACCOUNTS -> ShortcutLook(Icons.Rounded.AccountBalance, MaterialShapes.Circle, c.secondaryContainer, c.onSecondaryContainer)
+    HomeShortcut.BUDGETS -> ShortcutLook(Icons.Rounded.DonutLarge, MaterialShapes.Circle, c.primaryContainer, c.onPrimaryContainer)
+    HomeShortcut.GOALS -> ShortcutLook(Icons.Rounded.Flag, MaterialShapes.Circle, c.tertiaryContainer, c.onTertiaryContainer)
+    HomeShortcut.REVIEW -> ShortcutLook(Icons.Rounded.Insights, MaterialShapes.Circle, c.primaryContainer, c.onPrimaryContainer)
+    HomeShortcut.RECURRING -> ShortcutLook(Icons.Rounded.Repeat, MaterialShapes.Circle, c.secondaryContainer, c.onSecondaryContainer)
+    HomeShortcut.CHECKUP -> ShortcutLook(Icons.Rounded.MarkEmailRead, MaterialShapes.Circle, c.surfaceContainerHighest, c.onSurface)
 }
 
 @StringRes

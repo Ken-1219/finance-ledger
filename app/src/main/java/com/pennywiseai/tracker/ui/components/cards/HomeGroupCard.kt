@@ -62,7 +62,7 @@ fun HomeGroupCard(
                     Text(
                         text = summary.group.name.take(1).uppercase(),
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.inkOnWash(accentColor, 0.15f)
                     )
                 }

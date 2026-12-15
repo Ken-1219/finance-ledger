@@ -57,8 +57,6 @@ spotless {
 detekt {
     source.setFrom(
         "app/src/main/java",
-        "app/src/standard/java",
-        "app/src/fdroid/java",
         listOf("core", "feature").flatMap { group ->
             file(group).listFiles { module -> module.isDirectory }.orEmpty()
                 .flatMap { module -> listOf("src/main/java", "src/main/kotlin").map(module::resolve) }

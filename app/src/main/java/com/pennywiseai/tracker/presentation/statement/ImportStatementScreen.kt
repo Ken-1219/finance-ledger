@@ -51,7 +51,6 @@ import com.pennywiseai.tracker.ui.components.FormSheetButtons
 import com.pennywiseai.tracker.ui.components.PennyWiseFormSheet
 import com.pennywiseai.tracker.ui.components.RoundedField
 import com.pennywiseai.tracker.ui.components.SupportDevelopmentDialog
-import com.pennywiseai.tracker.ui.components.SupportNudgeCard
 import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.PennyWiseCardV2
@@ -270,7 +269,7 @@ private fun IdleContent(onSelectPdf: () -> Unit, onSelectSpreadsheet: () -> Unit
     Text(
         text = stringResource(R.string.import_statement_title),
         style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onBackground
     )
 
@@ -767,7 +766,7 @@ private fun SuccessContent(
     Text(
         text = stringResource(R.string.import_statement_complete),
         style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onBackground
     )
 
@@ -845,11 +844,6 @@ private fun SuccessContent(
     }
 
     balanceCheck?.let { BalanceCheckCard(it, balanceApplied, onApplyBalance) }
-
-    if (showSupportNudge) {
-        Spacer(modifier = Modifier.height(Spacing.md))
-        SupportNudgeCard(onClick = onSupportClick)
-    }
 
     Spacer(modifier = Modifier.height(Spacing.lg))
 
@@ -970,7 +964,7 @@ private fun ResultRow(
             text = value,
             style = if (isHighlighted) PennyWiseText.amountMedium else MaterialTheme.typography.bodyMedium,
             color = if (isHighlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = if (isHighlighted) FontWeight.Bold else FontWeight.Medium
+            fontWeight = if (isHighlighted) FontWeight.SemiBold else FontWeight.Medium
         )
     }
 }
@@ -994,7 +988,7 @@ private fun ErrorContent(
     Text(
         text = stringResource(R.string.import_statement_failed),
         style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onBackground
     )
 

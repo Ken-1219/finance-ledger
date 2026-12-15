@@ -240,13 +240,7 @@ internal fun settingsSearchIndex(sdkInt: Int = Build.VERSION.SDK_INT): List<Sett
         Row(R.string.settings_delete_all_title, R.string.settings_delete_all_subtitle),
     )
     section(
-        R.string.settings_ai_section, R.string.settings_ai_summary, Icons.Default.AutoAwesome, SettingsSection.AI,
-        Row(R.string.settings_ai_chat_title),
-        Row(R.string.ai_access_settings_title),
-    )
-    section(
         R.string.settings_developer_section, R.string.settings_developer_summary, Icons.Default.Code, SettingsSection.DEVELOPER,
-        Row(R.string.settings_webhooks_title),
         Row(R.string.settings_developer_mode_title, R.string.settings_developer_mode_subtitle),
     )
     page(R.string.settings_help_faq_title, R.string.settings_help_faq_subtitle, Icons.AutoMirrored.Filled.Help, Faq)

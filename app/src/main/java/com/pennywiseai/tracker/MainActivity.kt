@@ -75,8 +75,6 @@ class MainActivity : FragmentActivity() {
         /** The tracking check-up widget: open the SMS check-up. */
         const val EXTRA_OPEN_SMS_CHECKUP = "com.pennywiseai.tracker.OPEN_SMS_CHECKUP"
 
-        /** A question said to the quick add mic: Chat opens with it in the box, not sent. */
-        const val EXTRA_CHAT_TEXT = "com.pennywiseai.tracker.CHAT_TEXT"
 
         /**
          * Deep link that jumps straight to Add Transaction: `pennywise://add`.
@@ -109,12 +107,7 @@ class MainActivity : FragmentActivity() {
     var sharedText by mutableStateOf<String?>(null)
         private set
 
-    // A question said to the quick add mic (its words wait in ChatDraftInbox): when it was asked.
-    var openChat by mutableStateOf<Long?>(null)
-        private set
-
     @Inject lateinit var appLockRepository: AppLockRepository
-    @Inject lateinit var chatDrafts: com.pennywiseai.tracker.data.manager.ChatDraftInbox
     @Inject lateinit var inAppUpdateManager: com.pennywiseai.tracker.data.manager.InAppUpdateManager
 
     // Play's update sheet reports "No thanks" here, so only a real decline is remembered.
@@ -184,11 +177,6 @@ class MainActivity : FragmentActivity() {
                 onSharedTextHandled = sharedTextCallback,
                 widgetDestination = widgetDestination,
                 onWidgetDestinationHandled = { widgetDestination = null },
-                openChat = openChat,
-                onOpenChatHandled = {
-                    openChat = null
-                    chatDrafts.requestOpen()
-                },
                 updateReady = updateReady,
                 onUpdateCheck = { stillSafe -> inAppUpdateManager.checkForUpdate(this, updateFlow, stillSafe) },
                 onUpdateRestart = inAppUpdateManager::completeUpdate,
@@ -224,7 +212,7 @@ class MainActivity : FragmentActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         val pending = editTransactionId != null || openAddTransaction != null || sharedText != null ||
-            widgetDestination != null || openChat != null
+            widgetDestination != null
         outState.putBoolean(KEY_LAUNCH_PENDING, pending)
         if (pending) outState.putParcelable(KEY_LAUNCH_INTENT, intent)
     }
@@ -320,10 +308,6 @@ class MainActivity : FragmentActivity() {
         if (intent?.action == Intent.ACTION_SEND && intent.type == "text/plain") {
             // Capped: it travels as a navigation argument and ends up as a note.
             sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)?.trim()?.take(MAX_SHARED_TEXT)?.ifEmpty { null }
-        }
-        intent?.getStringExtra(EXTRA_CHAT_TEXT)?.take(MAX_SHARED_TEXT)?.let {
-            chatDrafts.put(it)
-            openChat = android.os.SystemClock.elapsedRealtime()
         }
         if (intent?.getBooleanExtra(EXTRA_OPEN_ADD_TRANSACTION, false) == true) {
             openAddTransaction = com.pennywiseai.tracker.navigation.AddTransaction(

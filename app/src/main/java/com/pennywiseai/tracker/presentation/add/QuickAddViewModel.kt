@@ -7,7 +7,6 @@ import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
-import com.pennywiseai.tracker.data.manager.ChatDraftInbox
 import com.pennywiseai.tracker.data.mapper.BuiltinCategoryNames
 import com.pennywiseai.tracker.data.model.MerchantSuggestion
 import com.pennywiseai.tracker.data.preferences.IgnoredAccountsStore
@@ -15,12 +14,10 @@ import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
 import com.pennywiseai.tracker.data.repository.CategoryRepository
 import com.pennywiseai.tracker.data.repository.MerchantMappingRepository
-import com.pennywiseai.tracker.data.repository.ModelRepository
 import com.pennywiseai.tracker.data.repository.TransactionRepository
 import com.pennywiseai.tracker.domain.repository.RuleRepository
 import com.pennywiseai.tracker.domain.service.RuleEngine
 import com.pennywiseai.tracker.domain.usecase.AddTransactionUseCase
-import com.pennywiseai.tracker.navigation.BottomNavItem
 import com.pennywiseai.tracker.widget.WidgetRefresher
 import com.pennywiseai.tracker.worker.MoneyAlertWorker
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -63,8 +60,6 @@ class QuickAddViewModel @Inject constructor(
     private val accountBalanceRepository: AccountBalanceRepository,
     private val merchantMappingRepository: MerchantMappingRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
-    private val modelRepository: ModelRepository,
-    private val chatDrafts: ChatDraftInbox,
     private val ignoredAccounts: IgnoredAccountsStore,
     private val ruleRepository: RuleRepository,
     private val ruleEngine: RuleEngine
@@ -78,10 +73,6 @@ class QuickAddViewModel @Inject constructor(
         val mostUsed: List<String>,
         val balances: List<AccountBalanceEntity>,
         val profileId: Long?,
-        /** False when the user hid the Chat tab: a question then has nowhere to go. */
-        val chatOpen: Boolean,
-        /** The chat model is downloaded: Chat can read what this can't, not just keep it. */
-        val modelReady: Boolean,
     )
 
     suspend fun loadSetup(): Setup {
@@ -98,8 +89,6 @@ class QuickAddViewModel @Inject constructor(
                     .filter { IgnoredAccountsStore.keyFor(it.bankName, it.accountLast4) !in ignored }
             },
             profileId = userPreferencesRepository.selectedProfileId.first(),
-            chatOpen = BottomNavItem.Chat.route !in userPreferencesRepository.userPreferences.first().hiddenNavTabs,
-            modelReady = withContext(Dispatchers.IO) { modelRepository.isModelDownloaded() }
         )
     }
 
@@ -171,9 +160,6 @@ class QuickAddViewModel @Inject constructor(
             MoneyAlertWorker.enqueue(app)
         }.onFailure { Log.w(TAG, "Widget refresh failed", it) }
     }
-
-    /** A question said to the in-app mic: into Chat's box (not sent); the host shows Chat. */
-    fun askInChat(text: String) = chatDrafts.put(text)
 
     private companion object {
         const val TAG = "QuickAddViewModel"

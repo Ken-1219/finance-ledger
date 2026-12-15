@@ -45,7 +45,7 @@ class PackageEdgeRatchetTest {
     @Test
     fun `every source root is scanned`() {
         val files = sourceFiles().map { it.relativeTo(ROOT).invariantSeparatorsPath }
-        for (root in listOf("app/src/main/", "app/src/standard/", "app/src/fdroid/", "feature/", "core/")) {
+        for (root in listOf("app/src/main/", "feature/", "core/")) {
             assertTrue("No Kotlin file found under $root. Did a source root move?", files.any { it.startsWith(root) })
         }
     }
@@ -137,7 +137,7 @@ class PackageEdgeRatchetTest {
 
         /** The same roots as scripts/arch/package-deps.sh: :app's main and flavor sources, and every feature and core module's main sources. */
         fun sourceFiles(): List<File> {
-            val roots = listOf("app/src/main", "app/src/standard", "app/src/fdroid").map { File(ROOT, it) } +
+            val roots = listOf("app/src/main").map { File(ROOT, it) } +
                 listOf("feature", "core").flatMap { group ->
                     File(ROOT, group).listFiles().orEmpty().map { File(it, "src/main") }
                 }

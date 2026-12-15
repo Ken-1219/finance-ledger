@@ -60,9 +60,9 @@ internal fun AccountBadge(
 ) {
     val colors = MaterialTheme.colorScheme
     val (shape, color) = when (kind) {
-        AccountBadgeKind.BANK -> MaterialShapes.Cookie9Sided.toShape() to colors.primary
-        AccountBadgeKind.CARD -> MaterialShapes.Clover4Leaf.toShape() to colors.secondary
-        AccountBadgeKind.LOAN -> MaterialShapes.SoftBurst.toShape() to colors.tertiary
+        AccountBadgeKind.BANK -> MaterialShapes.Circle.toShape() to colors.primary
+        AccountBadgeKind.CARD -> MaterialShapes.Circle.toShape() to colors.secondary
+        AccountBadgeKind.LOAN -> MaterialShapes.Circle.toShape() to colors.tertiary
     }
     val tint = color.copy(alpha = Dimensions.Alpha.categoryTint)
     val logo = BrandIcons.getIconResource(bankName)
@@ -256,7 +256,7 @@ internal fun AccountItem(
                     Text(
                         text = CurrencyFormatter.formatCurrency(account.balance, currency),
                         style = PennyWiseText.amountRow,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )

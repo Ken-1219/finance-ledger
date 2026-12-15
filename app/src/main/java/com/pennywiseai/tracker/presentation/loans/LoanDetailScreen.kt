@@ -202,7 +202,7 @@ fun LoanDetailScreen(
                                 Text(
                                     loan.personName.take(1).uppercase(),
                                     style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.Bold,
+                                    fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.inkOnWash(directionColor, 0.15f)
                                 )
                             }
@@ -224,7 +224,7 @@ fun LoanDetailScreen(
                         Text(
                             text = CurrencyFormatter.formatCurrency(loan.remainingAmount, loan.currency),
                             style = MaterialTheme.typography.headlineMedium.money(),
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             color = if (loan.status == LoanStatus.SETTLED)
                                 MaterialTheme.colorScheme.onSurfaceVariant else directionColor
                         )

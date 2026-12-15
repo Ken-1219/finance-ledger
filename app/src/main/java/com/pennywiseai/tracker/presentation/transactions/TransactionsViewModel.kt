@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.presentation.transactions
 
+import com.pennywiseai.tracker.data.ledger.paymentMethod
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -132,6 +133,9 @@ class TransactionsViewModel @Inject constructor(
 
     // Account filter — null means "All accounts". Key is "bankName_accountLast4".
     private val _accountFilter = MutableStateFlow<String?>(null)
+    private val _methodFilter = MutableStateFlow<com.pennywiseai.parser.core.PaymentMethod?>(null)
+    /** The payment method the list is limited to (UPI, a card, NEFT...), or null for all. */
+    val methodFilter: StateFlow<com.pennywiseai.parser.core.PaymentMethod?> = _methodFilter.asStateFlow()
     val accountFilter: StateFlow<String?> = _accountFilter.asStateFlow()
 
     // Tag filter — null means "All tags". Matches any transaction that carries the tag.
@@ -725,6 +729,7 @@ class TransactionsViewModel @Inject constructor(
             _profileAccountKeys.map { Unit },
             _ignoredAccountKeys.map { Unit },
             _accountFilter.map { Unit },
+            _methodFilter.map { Unit },
             tagFilter.map { Unit },
             alsoTagFilter.map { Unit },
             selectedCurrency.map { Unit },
@@ -753,9 +758,10 @@ class TransactionsViewModel @Inject constructor(
 
                 val (allTransactions, splitShares, allRefunds) = filterPeriod(data, query, category, categories, typeFilter)
                 // Apply profile, account, then tag filters
+                val method = _methodFilter.value
                 fun scoped(rows: List<TransactionEntity>) = filterByTag(
                     filterTrackedTransactionsByAccount(
-                        rows,
+                        if (method == null) rows else rows.filter { it.paymentMethod() == method },
                         accountKey,
                         profileId,
                         _ignoredAccountKeys.value,
@@ -891,6 +897,11 @@ class TransactionsViewModel @Inject constructor(
     /** Sets the account filter; null clears it ("All accounts"). */
     fun setAccountFilter(accountKey: String?) {
         _accountFilter.value = accountKey
+    }
+
+    /** Limits the list to one payment method; null clears it. */
+    fun setMethodFilter(method: com.pennywiseai.parser.core.PaymentMethod?) {
+        _methodFilter.value = method
     }
 
     /** Sets the tag filter; null clears it ("All tags"). */
@@ -1063,6 +1074,7 @@ class TransactionsViewModel @Inject constructor(
         selectPeriod(TimePeriod.THIS_MONTH)
         setTransactionTypeFilter(TransactionTypeFilter.ALL)
         setAccountFilter(null)
+        setMethodFilter(null)
         clearTagFilter()
         _selectedProfileId.value = null  // reset local state only; does not update the shared DataStore preference
         setSortOption(SortOption.DATE_NEWEST)

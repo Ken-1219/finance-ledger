@@ -7,12 +7,10 @@ import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pennywiseai.tracker.R
-import com.pennywiseai.tracker.aiaccess.AiSessionState
 import com.pennywiseai.tracker.data.preferences.DEFAULT_USER_NAME
 import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
 import com.pennywiseai.tracker.data.repository.CategoryRepository
-import com.pennywiseai.tracker.data.repository.WebhookRepository
 import com.pennywiseai.tracker.domain.repository.RuleRepository
 import com.pennywiseai.tracker.utils.ProfilePhotos
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -42,15 +40,10 @@ class SettingsHubViewModel @Inject constructor(
     accountBalanceRepository: AccountBalanceRepository,
     ruleRepository: RuleRepository,
     categoryRepository: CategoryRepository,
-    webhookRepository: WebhookRepository,
-    aiSessionState: AiSessionState,
 ) : ViewModel() {
 
-    // Data leaves the phone only through an enabled webhook or a running AI access session.
-    private val isSharing = combine(
-        webhookRepository.observeProfiles().map { profiles -> profiles.any { it.enabled } },
-        aiSessionState.session.map { it != null },
-    ) { webhooks, ai -> webhooks || ai }
+    // Ledger has no path off the phone, so nothing is ever shared.
+    private val isSharing = kotlinx.coroutines.flow.flowOf(false)
 
     val state: StateFlow<SettingsHubState> = combine(
         userPreferencesRepository.userPreferences,

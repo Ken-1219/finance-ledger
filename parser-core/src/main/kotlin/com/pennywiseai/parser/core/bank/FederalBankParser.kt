@@ -216,7 +216,7 @@ class FederalBankParser : BaseIndianBankParser() {
             }
         }
 
-        // Pattern 6: Rs 500.00 credited
+        // Pattern 6: Rs 200.00 credited
         val creditPattern = Regex(
             """Rs\s+([0-9,]+(?:\.\d{2})?)\s+credited""",
             RegexOption.IGNORE_CASE
@@ -365,6 +365,13 @@ class FederalBankParser : BaseIndianBankParser() {
             if (emandateDeclinedPattern.find(message) != null) {
                 return "E-Mandate Declined"
             }
+        }
+
+        // Priority 3b: UPI mandate (SIPs, autopay): "for UPI mandate towards MUTUAL FUNDS on 01-01-2026".
+        // Without this, "from a/c X1234 for" was taken as the merchant.
+        Regex("""\bUPI\s+mandate\s+towards\s+(.+?)\s+on\s+\d""", RegexOption.IGNORE_CASE).find(message)?.let { match ->
+            val merchant = cleanMerchantName(match.groupValues[1].trim())
+            if (isValidMerchantName(merchant)) return merchant
         }
 
         // Priority 4: UPI transactions - "to VPA merchant@bank"
@@ -655,6 +662,9 @@ class FederalBankParser : BaseIndianBankParser() {
             // E-mandate payments (only successful ones)
             (lowerMessage.contains("e-mandate") || lowerMessage.contains("payment of")) &&
                 lowerMessage.contains("processed successfully") -> TransactionType.EXPENSE
+
+            // A UPI mandate towards a mutual fund is a SIP: money invested, not spent.
+            lowerMessage.contains("upi mandate") && isInvestmentTransaction(lowerMessage) -> TransactionType.INVESTMENT
 
             // Expense keywords
             lowerMessage.contains("sent via upi") -> TransactionType.EXPENSE

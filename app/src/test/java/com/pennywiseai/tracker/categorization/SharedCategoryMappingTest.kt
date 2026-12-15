@@ -179,7 +179,7 @@ class SharedCategoryMappingTest {
     @Test
     fun `an Indian market locality never steals a merchant another rule knows`() {
         // No bare "market" keyword: in India it is a locality, not a shop.
-        assertCategory("Transportation", "HP PETROL PUMP NEW MARKET")
+        assertCategory("Fuel", "HP PETROL PUMP NEW MARKET")
         assertCategory("Personal Care", "LAKME SALON SAROJINI MARKET")
         assertCategory("Fitness", "CULT FIT KHAN MARKET")
         assertCategory("Investments", "ANGEL ONE SHARE MARKET")

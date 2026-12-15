@@ -44,7 +44,7 @@ fun SettledCheck(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val morph = remember { Morph(MaterialShapes.Cookie9Sided, MaterialShapes.Circle) }
+    val morph = remember { Morph(MaterialShapes.Circle, MaterialShapes.Circle) }
     val shapeProgress = remember { Animatable(0f) }
     val alpha = remember { Animatable(0f) }
     val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()

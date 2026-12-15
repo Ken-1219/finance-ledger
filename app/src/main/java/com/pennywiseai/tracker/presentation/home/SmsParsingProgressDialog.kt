@@ -58,7 +58,7 @@ fun SmsParsingProgressDialog(
                     Text(
                         text = stringResource(R.string.sms_scan_title),
                         style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center
                     )
 

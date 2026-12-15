@@ -57,16 +57,10 @@ fun GreetingCard(
     /** A line under the name, e.g. when SMS were last read. */
     status: (@Composable () -> Unit)? = null,
 ) {
-    // Time of day only: the hero card carries "11 days left".
-    val hour = remember { LocalTime.now().hour }
-    val greeting = stringResource(
-        when (hour) {
-            in 5..11 -> R.string.greeting_good_morning
-            in 12..16 -> R.string.greeting_good_afternoon
-            in 17..21 -> R.string.greeting_good_evening
-            else -> R.string.greeting_good_night
-        }
-    )
+    // No greeting: the header names the app and the period the figures below are for.
+    val period = remember {
+        java.time.YearMonth.now().format(java.time.format.DateTimeFormatter.ofPattern("MMMM"))
+    }
 
     Column(
         modifier = modifier
@@ -78,15 +72,15 @@ fun GreetingCard(
             // Greeting over a big name: the Expressive header every tab shares.
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = greeting,
+                    text = stringResource(R.string.home_wordmark),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = userName.ifBlank { stringResource(R.string.greeting_default_user_name) },
-                    style = MaterialTheme.typography.headlineLargeEmphasized,
+                    text = period,
+                    style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onBackground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -120,7 +114,7 @@ fun GreetingCard(
             // Tapping opens Settings for everyone, like the avatar on every other tab;
             // upgrading stays on its own controls.
             val ringColor = if (isAppInDarkTheme()) yellow_accent_dark else yellow_dark
-            val cookie = MaterialShapes.Cookie9Sided.toShape()
+            val cookie = MaterialShapes.Circle.toShape()
             ProfileAvatar(
                 name = userName,
                 imageUri = profileImageUri,

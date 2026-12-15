@@ -114,8 +114,8 @@ internal fun homeListBottomPadding(systemBarBottom: Dp, floatingNav: Boolean, sy
     }
 
 /**
- * The FAB stack shown when the floating nav bar is off: Add on top, Sync
- * below it (tap to scan, long-press for "Read messages again"). It stands
+ * The Add button shown when the floating nav bar is off. [isScanning], [showSyncHint], [onSync]
+ * and [onRequestFullResync] are unused: scanning is the Home chip's job. It stands
  * [Dimensions.Component.fabBottomInset] above [systemBarBottom], clear of the nav bar.
  */
 @Composable
@@ -128,84 +128,16 @@ internal fun BoxScope.HomeFabStack(
     onRequestFullResync: () -> Unit,
     onFabPositioned: ((Rect) -> Unit)?
 ) {
-    val view = LocalView.current
-    val context = LocalContext.current
-    Column(
+    // One action: Add. Reading SMS again lives in the "Read your SMS now" chip on Home.
+    FloatingActionButton(
+        onClick = onNavigateToAddScreen,
         modifier = Modifier
             .align(Alignment.BottomEnd)
-            .padding(
-                end = Dimensions.Padding.content,
-                bottom = homeFabStackBottomPadding(systemBarBottom)
-            ),
-        verticalArrangement = Arrangement.spacedBy(Spacing.smd),
-        horizontalAlignment = Alignment.End
+            .padding(end = Dimensions.Padding.content, bottom = homeFabStackBottomPadding(systemBarBottom))
+            .then(onFabPositioned?.let { Modifier.spotlightTarget(it) } ?: Modifier),
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
     ) {
-        // Add FAB (top, small)
-        SmallFloatingActionButton(
-            onClick = onNavigateToAddScreen,
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-        ) {
-            Icon(
-                imageVector = Icons.Default.Add,
-                contentDescription = stringResource(R.string.home_fab_add)
-            )
-        }
-
-        // Sync FAB (bottom, primary)
-        // Single tap: incremental scan, Long press: full resync
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Spacing.xs)
-        ) {
-            Surface(
-                modifier = Modifier
-                    .then(onFabPositioned?.let { Modifier.spotlightTarget(it) } ?: Modifier)
-                    .size(Dimensions.Component.fab)
-                    .pointerInput(Unit) {
-                        detectTapGestures(
-                            onTap = { onSync() },
-                            onLongPress = {
-                                view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                                onRequestFullResync()
-                            }
-                        )
-                    },
-                shape = FloatingActionButtonDefaults.shape,
-                color = MaterialTheme.colorScheme.primaryContainer,
-                shadowElevation = Dimensions.Elevation.fab,
-                tonalElevation = Dimensions.Elevation.fab,
-            ) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    // M3 Expressive: the shape-morphing loading indicator
-                    // takes the icon's place while a scan runs.
-                    if (isScanning) {
-                        LoadingIndicator(
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.semantics {
-                                contentDescription = context.getString(R.string.home_fab_sync)
-                            }
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Default.Sync,
-                            contentDescription = stringResource(R.string.home_fab_sync),
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    }
-                }
-            }
-            // Hint for long-press functionality - only show for new users (no transactions yet)
-            if (showSyncHint) {
-                Text(
-                    text = stringResource(R.string.home_fab_sync_hint),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
+        Icon(imageVector = Icons.Default.Add, contentDescription = stringResource(R.string.home_fab_add))
     }
 }

@@ -16,7 +16,6 @@ import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
 import com.pennywiseai.tracker.presentation.budgetgroups.BudgetGroupEditUiState
 import com.pennywiseai.tracker.presentation.budgetgroups.BudgetGroupEditViewModel
 import com.pennywiseai.tracker.utils.inAppLanguage
-import com.pennywiseai.tracker.widget.BudgetWidgetUpdateWorker
 import io.mockk.Runs
 import io.mockk.coEvery
 import io.mockk.every
@@ -280,10 +279,8 @@ class BudgetSummaryProviderTest {
         val categories = mockk<CategoryRepository> { every { getExpenseCategories() } returns flowOf(emptyList()) }
         Dispatchers.setMain(UnconfinedTestDispatcher())
         mockkStatic("com.pennywiseai.tracker.utils.AppLanguageKt")
-        mockkObject(BudgetWidgetUpdateWorker.Companion)
         try {
             every { any<Context>().inAppLanguage() } returns mockk(relaxed = true)
-            every { BudgetWidgetUpdateWorker.enqueueOneShot(any()) } just Runs
             val form = BudgetGroupEditViewModel(mockk(relaxed = true), SavedStateHandle(), repo, categories, prefs, txs, conversion)
             form.updateName("Food")
             form.updateOverallAmount("1000")
@@ -294,7 +291,6 @@ class BudgetSummaryProviderTest {
             )
             return form.uiState.value to stored
         } finally {
-            unmockkObject(BudgetWidgetUpdateWorker.Companion)
             unmockkStatic("com.pennywiseai.tracker.utils.AppLanguageKt")
             Dispatchers.resetMain()
         }

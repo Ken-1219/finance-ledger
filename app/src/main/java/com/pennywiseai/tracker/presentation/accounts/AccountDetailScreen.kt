@@ -302,7 +302,7 @@ private fun ExpandableBalanceChart(
                         Text(
                             text = stringResource(R.string.account_detail_balance_trend),
                             style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
                     Text(
@@ -396,7 +396,7 @@ private fun CurrentBalanceCard(
                         primaryCurrency
                     ),
                     style = MaterialTheme.typography.headlineMedium.money(),
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 // Show outstanding balance if any
@@ -455,7 +455,7 @@ private fun CurrentBalanceCard(
                 Text(
                     text = CurrencyFormatter.formatCurrency(balance, primaryCurrency),
                     style = MaterialTheme.typography.headlineMedium.money(),
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -505,7 +505,7 @@ private fun SummaryStatistics(
             Text(
                 text = period,
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.SemiBold
             )
             Spacer(modifier = Modifier.height(Spacing.md))
 
@@ -582,7 +582,7 @@ private fun StatisticItem(
         Text(
             text = value,
             style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             color = color
         )
     }
@@ -722,7 +722,7 @@ private fun AccountTransactionItem(
                 Text(
                     text = CurrencyFormatter.signed(amountPrefix, CurrencyFormatter.formatCurrency(transaction.amount, transaction.currency)),
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     color = amountColor
                 )
 

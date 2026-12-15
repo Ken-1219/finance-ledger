@@ -97,7 +97,7 @@ internal fun CreditCardItem(
                     Text(
                         text = CurrencyFormatter.formatCurrency(card.balance, card.currency),
                         style = PennyWiseText.amountRow,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         color = if (card.balance > BigDecimal.ZERO) {
                             MaterialTheme.colorScheme.error
                         } else {

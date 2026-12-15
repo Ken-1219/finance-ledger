@@ -14,6 +14,7 @@ object DefaultCategoryData {
         CategorySeed("Groceries",          "#5AC85A", false),
         CategorySeed("Food & Dining",      "#FC8019", false),
         CategorySeed("Transportation",     "#37474F", false),
+        CategorySeed("Fuel",               "#B45309", false),
         CategorySeed("Bills & Utilities",  "#4CAF50", false),
         CategorySeed("Rent",               "#7E57C2", false),
         CategorySeed("Shopping",           "#FF9900", false),
@@ -30,9 +31,11 @@ object DefaultCategoryData {
         CategorySeed("Insurance",          "#0066CC", false),
         CategorySeed("Banking",            "#004C8F", false),
         CategorySeed("Investments",        "#00D09C", false),
+        CategorySeed("Money to people",    "#64748B", false),
         CategorySeed("Others",             "#757575", false),
         CategorySeed("Salary",             "#4CAF50", true),
         CategorySeed("Freelance",          "#1E88E5", true),
-        CategorySeed("Income",             "#4CAF50", true)
+        CategorySeed("Income",             "#4CAF50", true),
+        CategorySeed("Transfers received", "#0F766E", true)
     )
 }
